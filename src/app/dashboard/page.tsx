@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DashboardView } from "@/components/dashboard/dashboard-view";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/dashboard" },
   title: "Dashboard",
   description: "Section 43B(h) exposure, deadlines and Sec 16 interest across your MSME payables.",
 };

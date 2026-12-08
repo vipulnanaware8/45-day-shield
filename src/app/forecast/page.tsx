@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ForecastView } from "@/components/forecast/forecast-view";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/forecast" },
   title: "Cash Forecast",
   description: "Daily cash projection with MSME payments scheduled on their legal deadlines.",
 };

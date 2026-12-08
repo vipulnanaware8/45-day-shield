@@ -63,7 +63,6 @@ describe("storage", () => {
     expect(loaded?.settings).toEqual(emptyData("2025-06-20").settings);
     expect(loaded?.openingBalance).toBe(0);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("Skipped 3"));
-    warn.mockRestore();
   });
 
   it("reports failure when storage is full", () => {

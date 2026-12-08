@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PlanView } from "@/components/plan/plan-view";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/plan" },
   title: "Pay-First Plan",
   description:
     "Decide which MSE invoices to pay first to protect the most tax deduction and stop the most Sec 16 interest.",

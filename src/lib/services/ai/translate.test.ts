@@ -1,5 +1,12 @@
 import { DEFAULT_GEMINI_MODEL, readAiConfig } from "./config";
-import { TranslationError, missingFacts, translateLetter, translationPrompt } from "./translate";
+import {
+  LANGUAGE_CODES,
+  LETTER_LANGUAGES,
+  TranslationError,
+  missingFacts,
+  translateLetter,
+  translationPrompt,
+} from "./translate";
 
 const LETTER =
   "Invoice SG/25-26/014 dated 2026-05-01: outstanding ₹1,00,000, interest 18.75% a year. See https://samadhaan.msme.gov.in.";
@@ -52,5 +59,11 @@ describe("readAiConfig", () => {
   it("uses the default model unless one is set", () => {
     expect(readAiConfig(env)?.model).toBe(DEFAULT_GEMINI_MODEL);
     expect(readAiConfig({ ...env, NEXT_PUBLIC_GEMINI_MODEL: "other" })?.model).toBe("other");
+  });
+});
+
+describe("LANGUAGE_CODES", () => {
+  it("maps every supported language to a BCP 47 code", () => {
+    for (const name of LETTER_LANGUAGES) expect(LANGUAGE_CODES[name]).toMatch(/^[a-z]{2}$/);
   });
 });

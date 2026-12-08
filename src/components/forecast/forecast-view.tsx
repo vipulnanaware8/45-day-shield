@@ -8,9 +8,10 @@ import { useStore } from "@/components/store-provider";
 import { EmptyState, LoadingState } from "@/components/ui/page-states";
 import { DANGER_BUTTON } from "@/components/ui/styles";
 import { formatDate } from "@/lib/domain/dates";
-import { forecastCash } from "@/lib/domain/forecast";
+import { forecastCash, summarizeByWeek } from "@/lib/domain/forecast";
 import { formatInr } from "@/lib/domain/money";
 
+import { ForecastTable } from "./forecast-table";
 import { InflowForm } from "./inflow-form";
 import { OpeningBalanceForm } from "./opening-balance-form";
 const ForecastChart = dynamic(() => import("./forecast-chart").then((m) => m.ForecastChart), {
@@ -47,20 +48,7 @@ export function ForecastView() {
     );
   }
 
-  const tableRows = Array.from(
-    { length: Math.ceil(forecast.points.length / TABLE_STEP_DAYS) },
-    (_, w) => {
-      const week = forecast.points.slice(w * TABLE_STEP_DAYS, (w + 1) * TABLE_STEP_DAYS);
-      const last = week[week.length - 1]!;
-      return {
-        from: week[0]!.date,
-        to: last.date,
-        inflow: week.reduce((s, p) => s + p.inflow, 0),
-        outflow: week.reduce((s, p) => s + p.outflow, 0),
-        balance: last.balance,
-      };
-    },
-  );
+  const weeks = summarizeByWeek(forecast.points, TABLE_STEP_DAYS);
 
   return (
     <div className="flex flex-col gap-8">
@@ -193,46 +181,7 @@ export function ForecastView() {
             today). Dashed line marks ₹0.
           </figcaption>
           <ForecastChart points={forecast.points} />
-          <details className="mt-3 text-sm">
-            <summary className="cursor-pointer font-medium text-emerald-800 dark:text-emerald-400">
-              Show as table
-            </summary>
-            <table className="mt-2 w-full text-left">
-              <caption className="sr-only">Projected cash flow by week</caption>
-              <thead>
-                <tr>
-                  <th scope="col" className="py-1">
-                    Week
-                  </th>
-                  <th scope="col" className="py-1 text-right">
-                    Receipts
-                  </th>
-                  <th scope="col" className="py-1 text-right">
-                    MSE payments
-                  </th>
-                  <th scope="col" className="py-1 text-right">
-                    Closing balance
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {tableRows.map((p) => (
-                  <tr key={p.from} className="border-t border-zinc-200 dark:border-zinc-800">
-                    <td className="py-1">
-                      {formatDate(p.from)} – {formatDate(p.to)}
-                    </td>
-                    <td className="py-1 text-right tabular-nums">{formatInr(p.inflow)}</td>
-                    <td className="py-1 text-right tabular-nums">{formatInr(p.outflow)}</td>
-                    <td
-                      className={`py-1 text-right tabular-nums ${p.balance < 0 ? "font-semibold text-red-800 dark:text-red-300" : ""}`}
-                    >
-                      {formatInr(p.balance)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </details>
+          <ForecastTable weeks={weeks} />
         </figure>
       </section>
     </div>

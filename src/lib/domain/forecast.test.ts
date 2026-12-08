@@ -1,5 +1,5 @@
 import { assessAll } from "./assess";
-import { forecastCash } from "./forecast";
+import { type ForecastPoint, forecastCash, summarizeByWeek } from "./forecast";
 import { TEST_SETTINGS, makeInvoice } from "./test-utils";
 
 const asOf = TEST_SETTINGS.asOf; // 2025-06-20
@@ -91,5 +91,27 @@ describe("forecastCash", () => {
       horizonDays: -5,
     });
     expect(f.points).toHaveLength(1);
+  });
+});
+
+describe("summarizeByWeek", () => {
+  const day = (d: number, inflow: number, outflow: number, balance: number): ForecastPoint => ({
+    date: `2025-06-${String(d).padStart(2, "0")}`,
+    inflow,
+    outflow,
+    balance,
+  });
+
+  it("sums flows per week and keeps the closing balance", () => {
+    const points = Array.from({ length: 9 }, (_, i) => day(i + 1, 10, 4, 100 + i));
+    expect(summarizeByWeek(points)).toEqual([
+      { from: "2025-06-01", to: "2025-06-07", inflow: 70, outflow: 28, balance: 106 },
+      { from: "2025-06-08", to: "2025-06-09", inflow: 20, outflow: 8, balance: 108 },
+    ]);
+  });
+
+  it("supports other period lengths and empty input", () => {
+    expect(summarizeByWeek([day(1, 1, 0, 1), day(2, 1, 0, 2)], 1)).toHaveLength(2);
+    expect(summarizeByWeek([])).toEqual([]);
   });
 });

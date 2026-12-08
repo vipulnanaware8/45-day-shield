@@ -4,6 +4,7 @@ import { Languages } from "lucide-react";
 import { useId, useState } from "react";
 import { INPUT_CLASS, SECONDARY_BUTTON } from "@/components/ui/styles";
 import {
+  LANGUAGE_CODES,
   LETTER_LANGUAGES,
   type LetterLanguage,
   type TextGenerator,
@@ -91,6 +92,7 @@ export function LetterTranslator({
       </p>
       {result.state === "done" && (
         <pre
+          lang={LANGUAGE_CODES[result.language]}
           aria-label="Translated letter"
           className="overflow-x-auto rounded-xl border border-zinc-200 bg-white p-6 font-sans text-sm leading-6 whitespace-pre-wrap text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
         >

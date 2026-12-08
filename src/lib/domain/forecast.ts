@@ -94,3 +94,29 @@ export function forecastCash(input: ForecastInput): Forecast {
     firstShortfallDate,
   };
 }
+
+export interface ForecastWeek {
+  from: IsoDate;
+  to: IsoDate;
+  inflow: number;
+  outflow: number;
+  /** Balance at the end of the period. */
+  balance: number;
+}
+
+/** Groups daily projection points into periods of `stepDays` (default: weeks). */
+export function summarizeByWeek(points: readonly ForecastPoint[], stepDays = 7): ForecastWeek[] {
+  const weeks: ForecastWeek[] = [];
+  for (let i = 0; i < points.length; i += stepDays) {
+    const week = points.slice(i, i + stepDays);
+    const last = week[week.length - 1]!;
+    weeks.push({
+      from: week[0]!.date,
+      to: last.date,
+      inflow: roundMoney(week.reduce((s, p) => s + p.inflow, 0)),
+      outflow: roundMoney(week.reduce((s, p) => s + p.outflow, 0)),
+      balance: last.balance,
+    });
+  }
+  return weeks;
+}

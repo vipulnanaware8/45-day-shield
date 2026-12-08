@@ -4,6 +4,14 @@ export type TextGenerator = (prompt: string) => Promise<string>;
 export const LETTER_LANGUAGES = ["Hindi", "Marathi", "Gujarati", "Tamil"] as const;
 export type LetterLanguage = (typeof LETTER_LANGUAGES)[number];
 
+/** BCP 47 codes, so screen readers read each translation with the right voice. */
+export const LANGUAGE_CODES: Readonly<Record<LetterLanguage, string>> = {
+  Hindi: "hi",
+  Marathi: "mr",
+  Gujarati: "gu",
+  Tamil: "ta",
+};
+
 /** Rupee amounts, ISO dates, URLs, invoice numbers and percentages. */
 const FACT_PATTERN =
   /₹\s?[\d,]+(?:\.\d+)?|\d{4}-\d{2}-\d{2}|https?:\/\/[^\s)]+[^\s).,]|[A-Z]+(?:[-/][A-Z0-9]+)*[-/]\d+|\d+(?:\.\d+)?%/g;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ReportView } from "@/components/report/report-view";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/report" },
   title: "43B(h) Report",
   description:
     "Supplier-wise disallowance statement under Section 43B(h) / 37(2)(g) for your tax audit.",

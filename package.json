@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/harden-csp.mjs out",
+    "build": "next build && node scripts/harden-csp.mjs out && node scripts/flatten-segments.mjs out",
     "start": "node scripts/serve-static.mjs out 3000",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { LettersView } from "@/components/letters/letters-view";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/letters" },
   title: "Reminder Letters",
   description:
     "Reminder letters for micro and small suppliers citing MSMED Act Sections 15, 16 and 18.",

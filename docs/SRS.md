@@ -231,7 +231,7 @@ Priority: **M** = Must (core for Submission 1), **S** = Should (Submission 2), *
 | NFR-S4 | Security headers in `firebase.json`: CSP, X-Content-Type-Options, Referrer-Policy, X-Frame-Options/frame-ancestors, Permissions-Policy, HSTS.        |
 | NFR-S5 | No secrets in the repo: `.env*` is git-ignored and `.env.example` is provided. Firebase web identifiers are public; App Check protects the AI quota. |
 | NFR-S6 | File size/type and row limits (DoS guard).                                                                                                           |
-| NFR-S7 | `npm audit` with no high/critical vulnerabilities. Dependabot config. `SECURITY.md`.                                                                 |
+| NFR-S7 | `npm audit` with no high/critical vulnerabilities, checked in CI. `SECURITY.md`.                                                                     |
 | NFR-S8 | Privacy: data is processed and stored only in the browser, with a one-click wipe.                                                                    |
 
 ### 4.3 Efficiency / performance

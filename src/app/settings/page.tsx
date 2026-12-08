@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SettingsForm } from "@/components/settings/settings-form";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/settings" },
   title: "Settings",
   description: "Tax rate, RBI bank rate, due-soon window and analysis date.",
 };

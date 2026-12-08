@@ -1,8 +1,8 @@
 # 45-Day Shield
 
 [![CI](https://github.com/vipulnanaware8/45-day-shield/actions/workflows/ci.yml/badge.svg)](https://github.com/vipulnanaware8/45-day-shield/actions/workflows/ci.yml)
-![Coverage](https://img.shields.io/badge/coverage-95.4%25-brightgreen)
-![Tests](https://img.shields.io/badge/tests-303%20unit%20%2B%2033%20e2e-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-96.4%25-brightgreen)
+![Tests](https://img.shields.io/badge/tests-341%20unit%20%2B%2036%20e2e-brightgreen)
 ![WCAG](https://img.shields.io/badge/WCAG%202.2-AA-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -46,6 +46,21 @@ A privacy-first web app that turns a payables CSV into compliance intelligence:
 | **Act on it**            | Mark an invoice paid or delete it, with undo.                                                                                                                                                                                                               |
 | **Import**               | CSV upload with row-level validation errors, a downloadable template, and a manual entry form.                                                                                                                                                              |
 | **Settings**             | Tax rate, RBI bank rate, "as of" date (to see your position on any date), and a due-soon window.                                                                                                                                                            |
+
+## Impact
+
+Worked example with the built-in sample data (43 invoices from 12 Pune suppliers), as of 1 March 2026, with a **₹5,00,000** budget for the next 30 days:
+
+| Strategy                                     | Tax deduction protected | Total benefit (tax + Sec 16 interest avoided) |
+| -------------------------------------------- | ----------------------- | --------------------------------------------- |
+| Pay oldest invoices first (typical practice) | ₹12,584                 | ₹21,852                                       |
+| **Pay-First Plan**                           | **₹1,25,840**           | **₹1,34,570 (6.2× more)**                     |
+
+The same cash protects about **₹1.1 lakh more**, because the optimiser pays invoices whose deduction is still recoverable before 31 March, instead of ones that are already lost.
+
+- **Buyers (any business that buys from MSEs):** see their 43B(h) exposure before the year closes, not at the tax audit.
+- **MSE suppliers:** get paid on time, and can send letters that cite the law (MSMED Act Sec 15, 16, 18).
+- **Chartered accountants:** get a per-supplier, per-year statement for Form 3CD clause 22.
 
 ## Google services
 
@@ -134,11 +149,11 @@ Built to WCAG 2.2 AA:
 
 ## Testing
 
-| Suite                                         | Count                                                                         | Command                        |
-| --------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------ |
-| Unit and component (Vitest)                   | 303 tests, **95.4% lines / 91.5% branches** on `src/lib` and `src/components` | `npm run test:coverage`        |
-| End-to-end + accessibility (Playwright + axe) | 33 tests, including CSP enforcement and 360px dark mode                       | `npm run build && npm run e2e` |
-| Everything (format, lint, types, unit)        | —                                                                             | `npm run check`                |
+| Suite                                         | Count                                                                            | Command                        |
+| --------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------ |
+| Unit and component (Vitest)                   | 341 tests, **96.4% lines / 91.5% branches** on `src/lib` and `src/components`    | `npm run test:coverage`        |
+| End-to-end + accessibility (Playwright + axe) | 36 tests, including CSP enforcement, 360px dark mode and a live-site smoke suite | `npm run build && npm run e2e` |
+| Everything (format, lint, types, unit)        | —                                                                                | `npm run check`                |
 
 The tests cover statutory edge cases (day 45 vs day 46, FY-end crossover, partial payments, traders, registration dates) and property tests: the optimiser is never worse than oldest-first and never exceeds the budget. There is also a performance test (10,000 invoices assessed in under 200 ms). CI runs every suite on each push.
 
@@ -147,6 +162,7 @@ The tests cover statutory edge cases (day 45 vs day 46, FY-end crossover, partia
 - Static HTML on a CDN; hashed JS/CSS cached as `immutable` for a year; HTML served `no-cache` so new deploys appear at once.
 - Fonts are self-hosted at build time. Charts and the Firebase SDK load only when needed.
 - Memoised date parsing; assessing 10,000 invoices takes under 200 ms.
+- Lighthouse (mobile, live site): Performance **96–99**, Accessibility **100**, SEO **100** on the home page, LCP 1.4–2.2 s, CLS under 0.1.
 
 ## Run locally
 

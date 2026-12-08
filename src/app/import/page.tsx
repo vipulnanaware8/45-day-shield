@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ImportView } from "@/components/import/import-view";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/import" },
   title: "Import invoices",
   description: "Upload a CSV of purchase invoices, load sample data or add invoices manually.",
 };

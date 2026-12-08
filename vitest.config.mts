@@ -7,6 +7,9 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    // Undo every vi.spyOn after each test, even one that fails before its last line, so a
+    // stubbed browser API (such as a throwing localStorage) cannot leak into the next test.
+    restoreMocks: true,
     // Full-page component tests are slow when every file runs in parallel.
     testTimeout: 30_000,
     setupFiles: ["./vitest.setup.ts"],

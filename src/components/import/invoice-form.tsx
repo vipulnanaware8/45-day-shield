@@ -1,44 +1,11 @@
 "use client";
 
 import { useId, useState, type FormEvent, type ReactNode } from "react";
-import { ENTERPRISE_TYPES, MSME_CATEGORIES, invoiceSchema } from "@/lib/domain/schemas";
+import { ENTERPRISE_TYPES, MSME_CATEGORIES } from "@/lib/domain/schemas";
 import type { Invoice } from "@/lib/domain/types";
-import { sanitizeText } from "@/lib/services/sanitize";
-import { INPUT_CLASS, PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/components/ui/styles";
-
-type FormValues = Record<
-  | "invoiceNo"
-  | "supplierName"
-  | "udyamNo"
-  | "msmeCategory"
-  | "enterpriseType"
-  | "invoiceDate"
-  | "acceptanceDate"
-  | "agreedCreditDays"
-  | "amount"
-  | "paidAmount"
-  | "paidDate",
-  string
-> & { hasWrittenAgreement: boolean };
-
-type Errors = Partial<Record<keyof FormValues, string>>;
-
-function toValues(inv?: Invoice): FormValues {
-  return {
-    invoiceNo: inv?.invoiceNo ?? "",
-    supplierName: inv?.supplierName ?? "",
-    udyamNo: inv?.udyamNo ?? "",
-    msmeCategory: inv?.msmeCategory ?? "MICRO",
-    enterpriseType: inv?.enterpriseType ?? "MANUFACTURER",
-    invoiceDate: inv?.invoiceDate ?? "",
-    acceptanceDate: inv?.acceptanceDate ?? "",
-    hasWrittenAgreement: inv?.hasWrittenAgreement ?? true,
-    agreedCreditDays: inv?.agreedCreditDays?.toString() ?? "45",
-    amount: inv?.amount.toString() ?? "",
-    paidAmount: inv && inv.paidAmount > 0 ? inv.paidAmount.toString() : "",
-    paidDate: inv?.paidDate ?? "",
-  };
-}
+import { type FieldControlProps, FormField } from "@/components/ui/form-field";
+import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/components/ui/styles";
+import { type FormErrors, type FormValues, toValues, validateInvoice } from "./invoice-form-model";
 
 const LABELS: Record<string, string> = {
   MICRO: "Micro",
@@ -59,77 +26,37 @@ interface InvoiceFormProps {
 export function InvoiceForm({ initial, onSubmit, onCancel }: InvoiceFormProps) {
   const formId = useId();
   const [values, setValues] = useState<FormValues>(() => toValues(initial));
-  const [errors, setErrors] = useState<Errors>({});
+  const [errors, setErrors] = useState<FormErrors>({});
 
   const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) =>
     setValues((v) => ({ ...v, [key]: value }));
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const candidate = {
-      ...values,
-      id: initial?.id ?? crypto.randomUUID(),
-      invoiceNo: sanitizeText(values.invoiceNo),
-      supplierName: sanitizeText(values.supplierName),
-      agreedCreditDays: values.hasWrittenAgreement ? values.agreedCreditDays : "",
-      paidAmount: values.paidAmount.trim() === "" ? "0" : values.paidAmount,
-    };
-    const result = invoiceSchema.safeParse(candidate);
-    if (!result.success) {
-      const next: Errors = {};
-      for (const issue of result.error.issues) {
-        const key = issue.path[0] as keyof FormValues;
-        next[key] ??= issue.message;
-      }
-      setErrors(next);
-      const firstInvalid = document.getElementById(`${formId}-${Object.keys(next)[0]}`);
-      firstInvalid?.focus();
+    const result = validateInvoice(values, initial?.id ?? crypto.randomUUID());
+    if (!result.ok) {
+      setErrors(result.errors);
+      document.getElementById(`${formId}-${Object.keys(result.errors)[0]}`)?.focus();
       return;
     }
     setErrors({});
-    onSubmit(result.data);
+    onSubmit(result.invoice);
     if (!initial) setValues(toValues());
   }
 
   const field = (
     key: keyof FormValues,
     label: string,
-    input: (props: InputProps) => ReactNode,
+    input: (props: FieldControlProps) => ReactNode,
     hint?: string,
-  ) => {
-    const id = `${formId}-${key}`;
-    const errorId = `${id}-error`;
-    const hintId = `${id}-hint`;
-    const describedBy = [hint ? hintId : null, errors[key] ? errorId : null]
-      .filter(Boolean)
-      .join(" ");
-    return (
-      <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="text-sm font-medium">
-          {label}
-        </label>
-        {input({
-          id,
-          "aria-invalid": errors[key] ? true : undefined,
-          "aria-describedby": describedBy || undefined,
-          className: INPUT_CLASS,
-        })}
-        {hint && (
-          <p id={hintId} className="text-xs text-zinc-600 dark:text-zinc-400">
-            {hint}
-          </p>
-        )}
-        {errors[key] && (
-          <p id={errorId} className="text-sm font-medium text-red-700 dark:text-red-400">
-            {errors[key]}
-          </p>
-        )}
-      </div>
-    );
-  };
+  ) => (
+    <FormField id={`${formId}-${key}`} label={label} hint={hint} error={errors[key]}>
+      {input}
+    </FormField>
+  );
 
   const text = (key: keyof FormValues, type = "text", extra: Record<string, string> = {}) =>
-    function renderInput(props: InputProps) {
+    function renderInput(props: FieldControlProps) {
       return (
         <input
           {...props}
@@ -234,11 +161,4 @@ export function InvoiceForm({ initial, onSubmit, onCancel }: InvoiceFormProps) {
       </div>
     </form>
   );
-}
-
-interface InputProps {
-  id: string;
-  "aria-invalid"?: true;
-  "aria-describedby"?: string;
-  className: string;
 }

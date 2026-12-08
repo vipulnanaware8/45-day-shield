@@ -83,7 +83,7 @@ describe("<SaveWarning>", () => {
   });
 
   it("warns that changes will be lost when the browser refuses to save", async () => {
-    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("Quota exceeded", "QuotaExceededError");
     });
     renderWithStore(<SaveWarning />);
@@ -92,7 +92,6 @@ describe("<SaveWarning>", () => {
       "href",
       "/import",
     );
-    setItem.mockRestore();
   });
 });
 
