@@ -25,9 +25,24 @@ const TOOLTIP_STYLE = {
 const MAX_SUPPLIERS = 8;
 const LABEL_WIDTH = 170;
 
-function shorten(name: string, max = 24): string {
+/** Truncates long supplier names for axis labels. */
+export function shorten(name: string, max = 24): string {
   return name.length > max ? `${name.slice(0, max - 1)}…` : name;
 }
+
+/** Tooltip/table label for a deadline bucket: a date range, or "Already overdue". */
+export function weekRangeLabel(b: WeekBucket | undefined): string {
+  if (!b) return "";
+  return b.start ? `${formatDate(b.start)} – ${formatDate(b.end)}` : "Already overdue";
+}
+
+/** Formats a chart value as rupees with the series name, for tooltips. */
+export const moneyTooltip =
+  (series: string) =>
+  (v: unknown): [string, string] => [formatInr(Number(v)), series];
+
+/** Compact rupee label for bar ends and axes. */
+export const compactLabel = (v: unknown): string => formatInrCompact(Number(v));
 
 /** Horizontal bars: tax at stake per supplier (single series — the title names it). */
 export function TaxBySupplierChart({ rows }: { rows: readonly SupplierExposure[] }) {
@@ -76,14 +91,10 @@ export function TaxBySupplierChart({ rows }: { rows: readonly SupplierExposure[]
               <Tooltip
                 cursor={{ fill: "var(--grid)", opacity: 0.4 }}
                 contentStyle={TOOLTIP_STYLE}
-                formatter={(v) => [formatInr(Number(v)), "Tax at stake"]}
+                formatter={moneyTooltip("Tax at stake")}
               />
               <Bar dataKey="value" radius={[0, 4, 4, 0]} isAnimationActive={false}>
-                <LabelList
-                  dataKey="value"
-                  position="right"
-                  formatter={(v) => formatInrCompact(Number(v))}
-                />
+                <LabelList dataKey="value" position="right" formatter={compactLabel} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
@@ -158,14 +169,10 @@ export function DueByWeekChart({ buckets }: { buckets: readonly WeekBucket[] }) 
               <Tooltip
                 cursor={{ fill: "var(--grid)", opacity: 0.4 }}
                 contentStyle={TOOLTIP_STYLE}
-                labelFormatter={(_, payload) => {
-                  const b = payload?.[0]?.payload as WeekBucket | undefined;
-                  if (!b) return "";
-                  return b.start
-                    ? `${formatDate(b.start)} – ${formatDate(b.end)}`
-                    : "Already overdue";
-                }}
-                formatter={(v) => [formatInr(Number(v)), "Amount due"]}
+                labelFormatter={(_, payload) =>
+                  weekRangeLabel(payload?.[0]?.payload as WeekBucket | undefined)
+                }
+                formatter={moneyTooltip("Amount due")}
               />
               <Bar dataKey="amount" radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>

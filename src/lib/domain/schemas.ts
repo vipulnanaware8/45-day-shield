@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_INVOICE_AMOUNT, MAX_TEXT_LENGTH } from "./constants";
+import { MAX_DATE, MAX_INVOICE_AMOUNT, MAX_TEXT_LENGTH, MIN_DATE } from "./constants";
 import { normalizeUdyam } from "./coverage";
 import { isValidIsoDate, normalizeDate } from "./dates";
 import { stripCurrencyFormatting } from "./money";
@@ -24,7 +24,12 @@ const text = z
 const isoDate = z
   .string({ error: "Required" })
   .trim()
-  .refine(isValidIsoDate, "Use a valid date in yyyy-mm-dd format");
+  .refine(isValidIsoDate, "Use a valid date in yyyy-mm-dd format")
+  // ISO dates compare correctly as strings; the range rejects typos such as year 0202.
+  .refine(
+    (d) => d >= MIN_DATE && d <= MAX_DATE,
+    `Date must be between ${MIN_DATE} and ${MAX_DATE}`,
+  );
 
 /** Accepts yyyy-mm-dd, dd-mm-yyyy, dd/mm/yyyy and dd.mm.yyyy; outputs yyyy-mm-dd. */
 const flexibleDate = z.string({ error: "Required" }).transform((value, ctx) => {

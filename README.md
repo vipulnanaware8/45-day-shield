@@ -1,8 +1,8 @@
 # 45-Day Shield
 
 [![CI](https://github.com/vipulnanaware8/45-day-shield/actions/workflows/ci.yml/badge.svg)](https://github.com/vipulnanaware8/45-day-shield/actions/workflows/ci.yml)
-![Coverage](https://img.shields.io/badge/coverage-96.9%25-brightgreen)
-![Tests](https://img.shields.io/badge/tests-351%20unit%20%2B%2072%20e2e-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-97.7%25-brightgreen)
+![Tests](https://img.shields.io/badge/tests-unit%20%2B%20e2e%20on%203%20browsers-brightgreen)
 ![WCAG](https://img.shields.io/badge/WCAG%202.2-AA-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -13,6 +13,8 @@
 **Full specification:** [docs/SRS.md](docs/SRS.md)
 
 ---
+
+![Demo: sample data, dashboard, Pay-First Plan and 43B(h) report](docs/screenshots/demo.gif)
 
 ![Compliance dashboard with sample data](docs/screenshots/dashboard.jpg)
 
@@ -44,7 +46,7 @@ A privacy-first web app that turns a payables CSV into compliance intelligence:
 | **Reminder letters**     | Polite, firm or legal-notice letters (citing MSMED Sec 15/16/18 and MSEFC/Samadhaan), ready to copy or print.                                                                                                                                               |
 | **43B(h) report**        | Per-financial-year, per-supplier statement of disallowed and recoverable amounts and interest, for the tax audit. Exports to CSV or print.                                                                                                                  |
 | **Act on it**            | Mark an invoice paid or delete it, with undo.                                                                                                                                                                                                               |
-| **Import**               | CSV upload with row-level validation errors, a downloadable template, and a manual entry form.                                                                                                                                                              |
+| **Import**               | **Tally XML** (Day Book / Purchase Register) or CSV upload with row-level validation errors, a downloadable template, and a manual entry form.                                                                                                              |
 | **Settings**             | Tax rate, RBI bank rate, "as of" date (to see your position on any date), and a due-soon window.                                                                                                                                                            |
 
 ## Impact
@@ -149,11 +151,11 @@ Built to WCAG 2.2 AA:
 
 ## Testing
 
-| Suite                                         | Count                                                                                                           | Command                        |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| Unit and component (Vitest)                   | 351 tests, **96.9% lines / 92.4% branches** on `src/lib` and `src/components`                                   | `npm run test:coverage`        |
-| End-to-end + accessibility (Playwright + axe) | 36 tests × desktop and mobile (Pixel 7), including CSP enforcement, 360px dark mode and a live-site smoke suite | `npm run build && npm run e2e` |
-| Everything (format, lint, types, unit)        | —                                                                                                               | `npm run check`                |
+| Suite                                         | Count                                                                                                                            | Command                        |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Unit and component (Vitest)                   | 370 tests, **97.7% lines / 93.5% branches** on `src/lib` and `src/components`                                                    | `npm run test:coverage`        |
+| End-to-end + accessibility (Playwright + axe) | 37 tests on desktop Chrome, Firefox and mobile (Pixel 7), including CSP enforcement, 360px dark mode and a live-site smoke suite | `npm run build && npm run e2e` |
+| Everything (format, lint, types, unit)        | —                                                                                                                                | `npm run check`                |
 
 The tests cover statutory edge cases (day 45 vs day 46, FY-end crossover, partial payments, traders, registration dates) and property tests: the optimiser is never worse than oldest-first and never exceeds the budget. There is also a performance test (10,000 invoices assessed in under 200 ms). CI runs every suite on each push.
 
@@ -197,7 +199,7 @@ firebase.json          hosting and security headers
 
 - MSE status is declared by the user. Next: Udyam verification once a public API exists.
 - Single user, single device (localStorage). Next: encrypted export/import and an optional team sync.
-- Next: Tally/Zoho Books import, email/WhatsApp reminders, a TReDS discounting suggestion, and MSME Form 1 half-yearly return support.
+- Next: Zoho Books API import, email/WhatsApp reminders, a TReDS discounting suggestion, and MSME Form 1 half-yearly return support.
 
 ## Disclaimer
 

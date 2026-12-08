@@ -22,6 +22,10 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], channel: process.env.CI ? undefined : "chrome" },
     },
     {
+      name: "firefox",
+      use: { ...devices["Desktop Firefox"] },
+    },
+    {
       // Phone-sized viewport with touch: catches layout and target-size regressions.
       name: "mobile",
       use: { ...devices["Pixel 7"], channel: process.env.CI ? undefined : "chrome" },

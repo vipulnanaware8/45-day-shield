@@ -44,7 +44,9 @@ describe("<FileImport>", () => {
         applyAccept: false,
       },
     );
-    expect(await screen.findByText("Please choose a .csv file")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Please choose a .csv file or a Tally .xml export"),
+    ).toBeInTheDocument();
     expect(onImport).not.toHaveBeenCalled();
   });
 

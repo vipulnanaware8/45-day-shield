@@ -12,6 +12,7 @@ const ROUTES = [
   "/report",
   "/import",
   "/settings",
+  "/accessibility",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

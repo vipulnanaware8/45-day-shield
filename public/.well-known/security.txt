@@ -1,0 +1,6 @@
+# Security contact for 45-Day Shield (RFC 9116)
+Contact: https://github.com/vipulnanaware8/45-day-shield/security/advisories/new
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en, hi
+Canonical: https://msme-45-day-shield.web.app/.well-known/security.txt
+Policy: https://github.com/vipulnanaware8/45-day-shield/blob/main/SECURITY.md

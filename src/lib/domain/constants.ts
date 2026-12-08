@@ -51,6 +51,9 @@ export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 export const MAX_INVOICE_ROWS = 10_000;
 export const MAX_INVOICE_AMOUNT = 1_000_000_000_000; // ₹1 lakh crore — sanity cap
 export const MAX_TEXT_LENGTH = 200;
+/** Plausible date range for any invoice, payment or settings date. */
+export const MIN_DATE = "2000-01-01";
+export const MAX_DATE = "2099-12-31";
 
 /** Statutory references shown to users in explanations and letters. */
 export const LAW = {

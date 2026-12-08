@@ -28,3 +28,9 @@ test("@smoke every page carries a hash-based script policy", async ({ request })
 test("@smoke unknown paths return 404", async ({ request }) => {
   expect((await request.get("/no-such-page")).status()).toBe(404);
 });
+
+test("@smoke publishes a security.txt contact", async ({ request }) => {
+  const res = await request.get("/.well-known/security.txt");
+  expect(res.status()).toBe(200);
+  expect(await res.text()).toContain("Contact:");
+});

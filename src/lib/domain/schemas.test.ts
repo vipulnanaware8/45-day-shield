@@ -122,3 +122,14 @@ describe("settingsSchema", () => {
     expect(issuePaths(result)).toContain(path);
   });
 });
+
+describe("date range", () => {
+  it.each(["1999-12-31", "0202-05-01", "2100-01-01"])("rejects the implausible date %s", (d) => {
+    const r = invoiceSchema.safeParse(makeInvoice({ invoiceDate: d }));
+    expect(r.success).toBe(false);
+  });
+  it("accepts the range limits", () => {
+    expect(invoiceSchema.safeParse(makeInvoice({ invoiceDate: "2000-01-01" })).success).toBe(true);
+    expect(invoiceSchema.safeParse(makeInvoice({ invoiceDate: "2099-12-31" })).success).toBe(true);
+  });
+});

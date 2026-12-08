@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export function SiteFooter() {
   return (
     <footer className="mt-16 border-t border-zinc-200 dark:border-zinc-800">
@@ -17,7 +19,14 @@ export function SiteFooter() {
             className="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
           >
             Source code on GitHub
-          </a>
+          </a>{" "}
+          ·{" "}
+          <Link
+            href="/accessibility"
+            className="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >
+            Accessibility statement
+          </Link>
         </p>
       </div>
     </footer>

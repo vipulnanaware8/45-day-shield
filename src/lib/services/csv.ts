@@ -173,8 +173,8 @@ export function invoicesToCsv(invoices: readonly Invoice[]): string {
 
 /** Checks a user-selected file before reading it. Returns an error message or null. */
 export function validateCsvFile(file: { name: string; size: number; type: string }): string | null {
-  const looksLikeCsv = /\.csv$/i.test(file.name) || file.type === "text/csv";
-  if (!looksLikeCsv) return "Please choose a .csv file";
+  const looksLikeCsv = /\.(csv|xml)$/i.test(file.name) || file.type === "text/csv";
+  if (!looksLikeCsv) return "Please choose a .csv file or a Tally .xml export";
   if (file.size === 0) return "The file is empty";
   if (file.size > MAX_UPLOAD_BYTES) return "File is larger than 5 MB";
   return null;

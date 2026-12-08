@@ -4,6 +4,7 @@ import { FileUp } from "lucide-react";
 import { useId, useState, type DragEvent } from "react";
 import type { Invoice } from "@/lib/domain/types";
 import { type CsvParseResult, parseInvoiceCsv, validateCsvFile } from "@/lib/services/csv";
+import { TallyImportError, isTallyXml, tallyXmlToCsv } from "@/lib/services/tally";
 import { ImportErrors } from "./import-errors";
 
 export type ImportMode = "replace" | "append";
@@ -31,11 +32,16 @@ export function FileImport({ onImport, disabled = false }: FileImportProps) {
     if (problem) return;
     setBusy(true);
     try {
-      const parsed = parseInvoiceCsv(await file.text());
+      const raw = await file.text();
+      const parsed = parseInvoiceCsv(isTallyXml(file.name) ? tallyXmlToCsv(raw) : raw);
       setResult(parsed);
       if (parsed.invoices.length > 0) onImport(parsed.invoices, mode);
-    } catch {
-      setFileError("Could not read the file. Is it a valid UTF-8 CSV?");
+    } catch (error) {
+      setFileError(
+        error instanceof TallyImportError
+          ? error.message
+          : "Could not read the file. Is it a valid UTF-8 CSV?",
+      );
     } finally {
       setBusy(false);
     }
@@ -93,7 +99,7 @@ export function FileImport({ onImport, disabled = false }: FileImportProps) {
         <input
           id={inputId}
           type="file"
-          accept=".csv,text/csv"
+          accept=".csv,text/csv,.xml,text/xml,application/xml"
           aria-describedby={hintId}
           className="sr-only"
           disabled={busy || disabled}

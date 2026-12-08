@@ -3,7 +3,7 @@
     "public": "out",
     "cleanUrls": true,
     "trailingSlash": false,
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "ignore": ["firebase.json", "**/.DS_Store", "**/.git*", "**/node_modules/**"],
     "headers": [
       {
         "source": "**",

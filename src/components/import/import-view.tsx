@@ -89,8 +89,9 @@ export function ImportView() {
           Upload invoices (CSV)
         </h2>
         <p className="text-sm text-zinc-700 dark:text-zinc-300">
-          Exports from Tally, Zoho Books or Excel work — common column names such as “Bill No”,
-          “Party Name” and “Bill Date” are recognised. Dates may be dd/mm/yyyy.
+          Upload a CSV from Excel or Zoho Books, or a Tally Day Book / Purchase Register exported as
+          XML (purchase vouchers are imported). Common CSV column names such as “Bill No”, “Party
+          Name” and “Bill Date” are recognised. Dates may be dd/mm/yyyy.
         </p>
         <FileImport
           disabled={!ready}

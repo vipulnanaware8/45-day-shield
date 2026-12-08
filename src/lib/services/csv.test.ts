@@ -113,7 +113,7 @@ describe("validateCsvFile", () => {
     [{ name: "data", size: 10, type: "text/csv" }, null],
     [
       { name: "data.xlsx", size: 10, type: "application/vnd.ms-excel" },
-      "Please choose a .csv file",
+      "Please choose a .csv file or a Tally .xml export",
     ],
     [{ name: "data.csv", size: 0, type: "text/csv" }, "The file is empty"],
     [{ name: "data.csv", size: 6 * 1024 * 1024, type: "text/csv" }, "File is larger than 5 MB"],
