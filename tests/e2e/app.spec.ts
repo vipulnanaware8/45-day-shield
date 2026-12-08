@@ -45,6 +45,7 @@ test("data persists across reloads and can be cleared", async ({ page }) => {
   await expect(page.getByText("Tax at risk", { exact: true })).toBeVisible();
   await page.goto("/import");
   await page.getByRole("button", { name: "Clear all data" }).click();
+  await page.getByRole("button", { name: "Delete everything" }).click();
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { name: "No invoices yet" })).toBeVisible();
 });

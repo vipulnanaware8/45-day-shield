@@ -4,14 +4,11 @@ import { ArrowDown, ArrowUp, ArrowUpDown, CalendarDays, Undo2 } from "lucide-rea
 import { useDeferredValue, useId, useMemo, useState } from "react";
 import { useStore } from "@/components/store-provider";
 import { TableScroll } from "@/components/ui/table-scroll";
-import { StatusBadge, STATUS_META } from "@/components/ui/status-badge";
+import { STATUS_META } from "@/components/ui/status-badge";
 import { INPUT_CLASS, SECONDARY_BUTTON } from "@/components/ui/styles";
-import { explainStatus } from "@/lib/domain/assess";
-import { COVERAGE_EXPLANATION } from "@/lib/domain/coverage";
-import { formatDate } from "@/lib/domain/dates";
-import { formatInr } from "@/lib/domain/money";
+
 import type { Assessment, Invoice, Status } from "@/lib/domain/types";
-import { deadlinesToIcs, upcomingDeadlines } from "@/lib/services/calendar";
+import { deadlinesToIcs, hasUpcomingDeadline } from "@/lib/services/calendar";
 import { downloadText } from "@/lib/services/download";
 import {
   DEFAULT_QUERY,
@@ -20,9 +17,9 @@ import {
   type TableQuery,
   paginate,
   queryAssessments,
-  taxAtStake,
 } from "@/lib/services/table";
-import { InvoiceActions } from "./invoice-actions";
+import { Pagination } from "@/components/ui/pagination";
+import { InvoiceRow } from "./invoice-row";
 
 const PAGE_SIZE = 20;
 
@@ -44,12 +41,6 @@ const STATUS_OPTIONS: ReadonlyArray<[StatusFilter, string]> = [
     STATUS_META[s].label,
   ]),
 ];
-
-function daysLeftText(a: Assessment): string {
-  if (a.outstanding <= 0) return "—";
-  if (a.daysRemaining < 0) return `${-a.daysRemaining} late`;
-  return String(a.daysRemaining);
-}
 
 export function InvoiceTable({ assessments }: { assessments: readonly Assessment[] }) {
   const searchId = useId();
@@ -150,7 +141,7 @@ export function InvoiceTable({ assessments }: { assessments: readonly Assessment
         <button
           type="button"
           className={SECONDARY_BUTTON}
-          disabled={upcomingDeadlines(assessments).length === 0}
+          disabled={!assessments.some(hasUpcomingDeadline)}
           onClick={() =>
             downloadText(
               "msme-deadlines.ics",
@@ -220,81 +211,23 @@ export function InvoiceTable({ assessments }: { assessments: readonly Assessment
               </tr>
             )}
             {rows.map((a) => (
-              <tr
+              <InvoiceRow
                 key={a.invoice.id}
-                className="border-t border-zinc-200 align-top dark:border-zinc-800"
-              >
-                <th scope="row" className="px-3 py-2 font-normal">
-                  <span className="block font-medium">{a.invoice.supplierName}</span>
-                  <span className="block text-xs text-zinc-600 dark:text-zinc-400">
-                    {a.invoice.invoiceNo}
-                  </span>
-                </th>
-                <td className="px-3 py-2 whitespace-nowrap">{formatDate(a.invoice.invoiceDate)}</td>
-                <td className="px-3 py-2 whitespace-nowrap">
-                  {formatDate(a.deadline)}
-                  <span className="block text-xs text-zinc-600 dark:text-zinc-400">
-                    {a.creditDays}-day limit
-                  </span>
-                </td>
-                <td
-                  className={`px-3 py-2 text-right tabular-nums ${a.status === "OVERDUE" ? "font-semibold text-red-800 dark:text-red-300" : ""}`}
-                >
-                  {daysLeftText(a)}
-                </td>
-                <td className="px-3 py-2 text-right tabular-nums">{formatInr(a.outstanding)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">
-                  {taxAtStake(a) > 0 ? formatInr(taxAtStake(a)) : "—"}
-                </td>
-                <td className="px-3 py-2 text-right tabular-nums">
-                  {a.interestAccrued > 0 ? formatInr(a.interestAccrued) : "—"}
-                </td>
-                <td className="px-3 py-2">
-                  <StatusBadge status={a.status} />
-                  <details className="mt-1 max-w-xs text-xs">
-                    <summary className="cursor-pointer text-emerald-800 dark:text-emerald-400">
-                      Why?
-                    </summary>
-                    <p className="mt-1 text-zinc-700 dark:text-zinc-300">{explainStatus(a)}</p>
-                    {!a.covered && (
-                      <p className="mt-1 text-zinc-700 dark:text-zinc-300">
-                        {COVERAGE_EXPLANATION[a.reason]}
-                      </p>
-                    )}
-                  </details>
-                </td>
-                <td className="px-3 py-2">
-                  <InvoiceActions assessment={a} onMarkPaid={markPaid} onDelete={remove} />
-                </td>
-              </tr>
+                assessment={a}
+                onMarkPaid={markPaid}
+                onDelete={remove}
+              />
             ))}
           </tbody>
         </table>
       </TableScroll>
 
-      {pageCount > 1 && (
-        <nav aria-label="Invoice table pages" className="flex items-center gap-3">
-          <button
-            type="button"
-            className={SECONDARY_BUTTON}
-            disabled={current <= 1}
-            onClick={() => setPage(current - 1)}
-          >
-            Previous
-          </button>
-          <span className="text-sm tabular-nums">
-            Page {current} of {pageCount}
-          </span>
-          <button
-            type="button"
-            className={SECONDARY_BUTTON}
-            disabled={current >= pageCount}
-            onClick={() => setPage(current + 1)}
-          >
-            Next
-          </button>
-        </nav>
-      )}
+      <Pagination
+        label="Invoice table pages"
+        page={current}
+        pageCount={pageCount}
+        onChange={setPage}
+      />
     </section>
   );
 }

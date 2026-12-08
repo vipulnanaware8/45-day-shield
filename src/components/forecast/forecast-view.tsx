@@ -3,16 +3,16 @@
 import { AlertTriangle, ArrowRight, CheckCircle2, Trash2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useId, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState } from "react";
 import { useStore } from "@/components/store-provider";
 import { EmptyState, LoadingState } from "@/components/ui/page-states";
-import { INPUT_CLASS, PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/components/ui/styles";
-import { addDays, formatDate } from "@/lib/domain/dates";
+import { DANGER_BUTTON } from "@/components/ui/styles";
+import { formatDate } from "@/lib/domain/dates";
 import { forecastCash } from "@/lib/domain/forecast";
-import { formatInr, parseRupees } from "@/lib/domain/money";
-import { cashFlowItemSchema } from "@/lib/domain/schemas";
-import { sanitizeText } from "@/lib/services/sanitize";
+import { formatInr } from "@/lib/domain/money";
 
+import { InflowForm } from "./inflow-form";
+import { OpeningBalanceForm } from "./opening-balance-form";
 const ForecastChart = dynamic(() => import("./forecast-chart").then((m) => m.ForecastChart), {
   ssr: false,
   loading: () => <div className="h-80 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-800" />,
@@ -20,146 +20,6 @@ const ForecastChart = dynamic(() => import("./forecast-chart").then((m) => m.For
 
 const HORIZONS = [30, 60, 90] as const;
 const TABLE_STEP_DAYS = 7;
-
-function OpeningBalanceForm() {
-  const { data, dispatch } = useStore();
-  const id = useId();
-  const [text, setText] = useState(String(data.openingBalance));
-  const [error, setError] = useState("");
-
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const value = parseRupees(text);
-    if (value === null) {
-      setError("Enter a positive amount in rupees.");
-      return;
-    }
-    setError("");
-    dispatch({ type: "setOpeningBalance", amount: value });
-  }
-
-  return (
-    <form onSubmit={submit} noValidate className="flex flex-wrap items-end gap-3">
-      <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="text-sm font-medium">
-          Cash in bank today (₹)
-        </label>
-        <input
-          id={id}
-          inputMode="decimal"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${id}-error` : undefined}
-          className={`${INPUT_CLASS} w-48`}
-        />
-        {error && (
-          <p id={`${id}-error`} className="text-sm font-medium text-red-700 dark:text-red-400">
-            {error}
-          </p>
-        )}
-      </div>
-      <button type="submit" className={SECONDARY_BUTTON}>
-        Update balance
-      </button>
-    </form>
-  );
-}
-
-function InflowForm() {
-  const { data, dispatch } = useStore();
-  const id = useId();
-  const [date, setDate] = useState(() => addDays(data.settings.asOf, 7));
-  const [amount, setAmount] = useState("");
-  const [label, setLabel] = useState("");
-  const [errors, setErrors] = useState<Record<string, string>>({});
-
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const result = cashFlowItemSchema.safeParse({
-      date,
-      amount: parseRupees(amount) ?? Number.NaN,
-      label: sanitizeText(label),
-    });
-    if (!result.success) {
-      const next: Record<string, string> = {};
-      for (const issue of result.error.issues) {
-        next[String(issue.path[0])] ??= issue.message.startsWith("Invalid")
-          ? "Enter a valid value"
-          : issue.message;
-      }
-      setErrors(next);
-      return;
-    }
-    setErrors({});
-    dispatch({ type: "addInflow", inflow: result.data });
-    setAmount("");
-    setLabel("");
-  }
-
-  const field = (key: string, labelText: string, input: React.ReactNode) => (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={`${id}-${key}`} className="text-sm font-medium">
-        {labelText}
-      </label>
-      {input}
-      {errors[key] && (
-        <p id={`${id}-${key}-error`} className="text-sm font-medium text-red-700 dark:text-red-400">
-          {errors[key]}
-        </p>
-      )}
-    </div>
-  );
-  const a11y = (key: string) => ({
-    id: `${id}-${key}`,
-    "aria-invalid": errors[key] ? (true as const) : undefined,
-    "aria-describedby": errors[key] ? `${id}-${key}-error` : undefined,
-    className: INPUT_CLASS,
-  });
-
-  return (
-    <form
-      onSubmit={submit}
-      noValidate
-      aria-label="Add expected receipt"
-      className="flex flex-wrap items-end gap-3"
-    >
-      {field(
-        "date",
-        "Expected on",
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          {...a11y("date")}
-        />,
-      )}
-      {field(
-        "amount",
-        "Amount (₹)",
-        <input
-          inputMode="decimal"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          {...a11y("amount")}
-        />,
-      )}
-      {field(
-        "label",
-        "From / description",
-        <input
-          value={label}
-          onChange={(e) => setLabel(e.target.value)}
-          placeholder="Customer receipt"
-          {...a11y("label")}
-        />,
-      )}
-      <button type="submit" className={PRIMARY_BUTTON}>
-        Add receipt
-      </button>
-    </form>
-  );
-}
 
 export function ForecastView() {
   const { data, ready, assessments, dispatch } = useStore();
@@ -298,10 +158,7 @@ export function ForecastView() {
                 invoices to pay with the cash you have.
               </span>
             </p>
-            <Link
-              href="/plan"
-              className="inline-flex shrink-0 items-center gap-1 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
-            >
+            <Link href="/plan" className={`${DANGER_BUTTON} shrink-0`}>
               Open Pay-First Plan
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>

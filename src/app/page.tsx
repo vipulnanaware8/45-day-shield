@@ -11,13 +11,18 @@ import {
 import Link from "next/link";
 import { SECONDARY_BUTTON } from "@/components/ui/styles";
 import { TrySampleButton } from "@/components/ui/try-sample-button";
-import { DEFAULT_BANK_RATE } from "@/lib/domain/constants";
+import { DEFAULT_BANK_RATE, DEFAULT_TAX_RATE } from "@/lib/domain/constants";
 import { section16Interest } from "@/lib/domain/interest";
-import { formatInr } from "@/lib/domain/money";
+import { formatInr, formatPercent } from "@/lib/domain/money";
 
-/** ₹10 lakh paid 15 days after a 45-day deadline, at the current default bank rate. */
+/**
+ * Worked example: a ₹10 lakh invoice paid 15 days after a 45-day deadline that falls just
+ * before 31 March, at the default tax and bank rates. Computed by the same engine as the app.
+ */
+const EXAMPLE_AMOUNT = 1_000_000;
+const EXAMPLE_TAX = EXAMPLE_AMOUNT * DEFAULT_TAX_RATE;
 const EXAMPLE_INTEREST = section16Interest(
-  1_000_000,
+  EXAMPLE_AMOUNT,
   "2027-03-16",
   "2027-03-31",
   DEFAULT_BANK_RATE,
@@ -91,15 +96,17 @@ export default function Home() {
         <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-4">
           <div>
             <dt className="text-zinc-700 dark:text-zinc-300">Invoice from a micro supplier</dt>
-            <dd className="text-2xl font-semibold tabular-nums">₹10,00,000</dd>
+            <dd className="text-2xl font-semibold tabular-nums">{formatInr(EXAMPLE_AMOUNT)}</dd>
           </div>
           <div>
             <dt className="text-zinc-700 dark:text-zinc-300">Paid 15 days late, after 31 March</dt>
             <dd className="text-2xl font-semibold">Deduction lost this year</dd>
           </div>
           <div>
-            <dt className="text-zinc-700 dark:text-zinc-300">Extra tax at 25.17%</dt>
-            <dd className="text-2xl font-semibold tabular-nums">₹2,51,680</dd>
+            <dt className="text-zinc-700 dark:text-zinc-300">
+              Extra tax at {formatPercent(DEFAULT_TAX_RATE, 2)}
+            </dt>
+            <dd className="text-2xl font-semibold tabular-nums">{formatInr(EXAMPLE_TAX)}</dd>
           </div>
           <div>
             <dt className="text-zinc-700 dark:text-zinc-300">

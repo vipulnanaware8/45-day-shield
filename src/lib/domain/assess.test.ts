@@ -159,10 +159,10 @@ describe("explainStatus", () => {
       "2025-05-01",
       /year of payment/,
     ],
-    [{}, "2025-06-20", /Pay before 2026-03-31/],
+    [{}, "2025-06-20", /Pay by 31 Mar 2026 to keep/],
     [{ invoiceDate: "2025-02-01" }, "2025-04-05", /deduction is lost/],
-    [{}, "2025-06-10", /Deadline in 5 day/],
-    [{}, "2025-05-10", /Pay by 2025-06-15/],
+    [{}, "2025-06-10", /Deadline in 5 days. Pay by 15 Jun 2025/],
+    [{}, "2025-05-10", /Pay by 15 Jun 2025.$/],
   ])("explains %j as of %s", (overrides, asOf, pattern) => {
     expect(explainStatus(assessInvoice(makeInvoice(overrides), at(asOf)))).toMatch(pattern);
   });

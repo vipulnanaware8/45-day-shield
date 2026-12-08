@@ -11,7 +11,11 @@ export interface LetterInput {
   fromName: string;
   /** The buyer who owes the money. */
   toName: string;
-  /** Invoices to include; only covered invoices with an outstanding balance are used. */
+  /**
+   * Candidate invoices. Only covered invoices with an outstanding balance are used, and a
+   * firm reminder or legal notice uses only those already past their deadline (see
+   * {@link letterItems}).
+   */
   assessments: readonly Assessment[];
   bankRate: number;
   date: IsoDate;
@@ -61,12 +65,25 @@ function invoiceLine(a: Assessment): string {
 }
 
 /**
+ * Invoices a letter of this tone may list. A polite reminder can mention invoices that are
+ * merely due; firm and legal letters state that the Sec 15 limit has passed, so they list
+ * only invoices that are actually overdue.
+ */
+export function letterItems(
+  assessments: readonly Assessment[],
+  tone: LetterTone,
+): readonly Assessment[] {
+  const outstanding = assessments.filter((a) => a.covered && a.outstanding > 0);
+  return tone === "POLITE" ? outstanding : outstanding.filter((a) => a.daysRemaining < 0);
+}
+
+/**
  * Builds a payment reminder that an MSE supplier can send to a buyer, citing the
  * MSMED Act and the buyer's own incentive under income-tax law.
- * Returns null when no invoice qualifies.
+ * Returns null when no invoice qualifies for the chosen tone.
  */
 export function buildReminderLetter(input: LetterInput): Letter | null {
-  const items = input.assessments.filter((a) => a.covered && a.outstanding > 0);
+  const items = letterItems(input.assessments, input.tone);
   if (items.length === 0) return null;
 
   const totalOutstanding = roundMoney(items.reduce((s, a) => s + a.outstanding, 0));

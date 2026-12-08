@@ -55,6 +55,33 @@ describe("buildReminderLetter", () => {
     expect(letter!.subject.length).toBeGreaterThan(10);
   });
 
+  describe("invoices not yet due", () => {
+    // Deadline 2025-06-15; as of 2025-06-01 the invoice is open, not overdue.
+    const open = assessAll([makeInvoice({ invoiceNo: "SPT-201" })], {
+      ...TEST_SETTINGS,
+      asOf: "2025-06-01",
+    });
+    const overdue = assessAll([makeInvoice({ invoiceNo: "SPT-202" })], TEST_SETTINGS);
+
+    it("are included in a polite reminder", () => {
+      const letter = buildReminderLetter({ ...base, tone: "POLITE", assessments: open });
+      expect(letter!.body).toContain("SPT-201");
+      expect(letter!.body).toContain("due 2025-06-15");
+    });
+
+    it.each<LetterTone>(["FIRM", "LEGAL"])("are never cited as overdue in a %s letter", (tone) => {
+      expect(buildReminderLetter({ ...base, tone, assessments: open })).toBeNull();
+      const letter = buildReminderLetter({
+        ...base,
+        tone,
+        assessments: [...open, ...overdue],
+      });
+      expect(letter!.invoiceCount).toBe(1);
+      expect(letter!.body).toContain("SPT-202");
+      expect(letter!.body).not.toContain("SPT-201");
+    });
+  });
+
   it("pluralises for multiple invoices", () => {
     const many = assessAll(
       [makeInvoice({ amount: 1_000 }), makeInvoice({ amount: 2_000 })],

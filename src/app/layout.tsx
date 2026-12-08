@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { SaveWarning } from "@/components/layout/save-warning";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { StoreProvider } from "@/components/store-provider";
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <StoreProvider>
           <SiteHeader />
+          <SaveWarning />
           <div className="flex flex-1 flex-col">{children}</div>
           <SiteFooter />
         </StoreProvider>

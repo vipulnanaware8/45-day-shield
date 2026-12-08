@@ -146,3 +146,12 @@ export function oldestFirstPlan(
     );
   return allocate(ordered, budget, (a) => perRupeeBenefit(a, settings, horizonDays));
 }
+
+/** How much more benefit `smart` delivers than `baseline`, absolute and relative. */
+export function comparePlans(
+  smart: PaymentPlan,
+  baseline: PaymentPlan,
+): { gain: number; gainPct: number | null } {
+  const gain = roundMoney(smart.totalBenefit - baseline.totalBenefit);
+  return { gain, gainPct: baseline.totalBenefit > 0 ? gain / baseline.totalBenefit : null };
+}

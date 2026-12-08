@@ -17,9 +17,14 @@ function eventDetails(a: Assessment): string {
   return `Invoice ${a.invoice.invoiceNo}. Last day to pay within the ${a.creditDays}-day limit of Section 15, MSMED Act 2006.`;
 }
 
+/** True when a covered invoice is unpaid and its deadline is today or later. */
+export function hasUpcomingDeadline(a: Assessment): boolean {
+  return a.covered && a.outstanding > 0 && a.daysRemaining >= 0;
+}
+
 /** Invoices that still have a payment deadline ahead of them (or today). */
 export function upcomingDeadlines(assessments: readonly Assessment[]): Assessment[] {
-  return assessments.filter((a) => a.covered && a.outstanding > 0 && a.daysRemaining >= 0);
+  return assessments.filter(hasUpcomingDeadline);
 }
 
 /**
@@ -40,12 +45,13 @@ function escapeIcs(text: string): string {
   return text.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
 }
 
+const utf8 = new TextEncoder();
+
 function foldLine(line: string): string {
-  const encoder = new TextEncoder();
   let folded = "";
   let octets = 0;
   for (const char of line) {
-    const size = encoder.encode(char).length;
+    const size = utf8.encode(char).length;
     if (octets + size > ICS_LINE_OCTETS) {
       folded += "\r\n ";
       octets = 1;

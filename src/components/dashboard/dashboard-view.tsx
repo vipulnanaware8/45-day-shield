@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { useStore } from "@/components/store-provider";
 import { EmptyState, LoadingState } from "@/components/ui/page-states";
+import { DANGER_BUTTON } from "@/components/ui/styles";
 import { formatDate, fyEndFor, fyLabel } from "@/lib/domain/dates";
 import { dueByWeek, exposureBySupplier } from "@/lib/domain/kpis";
 import { formatInr } from "@/lib/domain/money";
@@ -74,10 +75,7 @@ export function DashboardView() {
               {formatDate(fyEndFor(asOf))}.
             </span>
           </p>
-          <Link
-            href="/plan"
-            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
-          >
+          <Link href="/plan" className={`${DANGER_BUTTON} shrink-0`}>
             Build a Pay-First Plan
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>

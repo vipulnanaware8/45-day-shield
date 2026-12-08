@@ -14,7 +14,12 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "json-summary", "html"],
-      include: ["src/lib/**/*.ts", "src/components/**/*.tsx", "scripts/csp.mjs"],
+      include: [
+        "src/lib/**/*.ts",
+        "src/components/**/*.tsx",
+        "scripts/csp.mjs",
+        "scripts/static-path.mjs",
+      ],
       exclude: [
         "src/**/*.test.{ts,tsx}",
         // Thin adapter over the Firebase SDK; its callers are tested with a fake generator.

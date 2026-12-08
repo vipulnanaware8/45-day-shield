@@ -33,14 +33,37 @@ describe("storage", () => {
     expect(saveData(emptyData("2025-06-20"), null)).toBe(false);
   });
 
-  it("discards tampered or corrupt data", () => {
+  it("discards data in an unknown format", () => {
     const store = memoryStorage();
-    store.setItem(STORAGE_KEY, JSON.stringify({ version: 1, invoices: [{ id: "x" }] }));
+    store.setItem(STORAGE_KEY, JSON.stringify({ version: 99, invoices: [] }));
     expect(loadData("2025-06-20", store)).toBeNull();
     expect(store.map.has(STORAGE_KEY)).toBe(false);
 
     store.setItem(STORAGE_KEY, "{not json");
     expect(loadData("2025-06-20", store)).toBeNull();
+  });
+
+  it("keeps valid records when others are tampered with or corrupt", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const store = memoryStorage();
+    const good = makeInvoice();
+    store.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        invoices: [good, { id: "x" }, { ...makeInvoice(), amount: -5 }],
+        settings: { taxRate: 7, bankRate: 0.06, dueSoonDays: 7 },
+        openingBalance: "lots",
+        inflows: [{ date: "2025-02-01", amount: 1_000, label: "Receipt" }, { date: "bad" }],
+      }),
+    );
+    const loaded = loadData("2025-06-20", store);
+    expect(loaded?.invoices).toEqual([good]);
+    expect(loaded?.inflows).toHaveLength(1);
+    expect(loaded?.settings).toEqual(emptyData("2025-06-20").settings);
+    expect(loaded?.openingBalance).toBe(0);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("Skipped 3"));
+    warn.mockRestore();
   });
 
   it("reports failure when storage is full", () => {

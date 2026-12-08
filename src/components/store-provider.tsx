@@ -7,6 +7,7 @@ import {
   useEffect,
   useMemo,
   useReducer,
+  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -22,6 +23,8 @@ interface StoreValue {
   data: AppData;
   /** False during server render and the first client render (before saved data is read). */
   ready: boolean;
+  /** True when the latest change could not be saved (storage full or blocked). */
+  saveFailed: boolean;
   assessments: Assessment[];
   kpis: Kpis;
   dispatch: (action: Action) => void;
@@ -56,6 +59,24 @@ function internalReducer(state: InternalState, action: InternalAction): Internal
 
 const PLACEHOLDER_DATE = "2000-01-01";
 
+/** A boolean that components can subscribe to with `useSyncExternalStore`. */
+function createFlag() {
+  let value = false;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => value,
+    set(next: boolean) {
+      if (next === value) return;
+      value = next;
+      for (const listener of listeners) listener();
+    },
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
   const isClient = useIsClient();
   const [state, dispatchInternal] = useReducer(internalReducer, {
@@ -69,9 +90,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     dispatchInternal({ type: "hydrate", data: loadData(today) ?? emptyData(today) });
   }, [isClient, state.loaded]);
 
+  // Whether localStorage accepted the last save is external state, so it is read like any
+  // other external store and re-renders only when it changes.
+  const [saveStatus] = useState(createFlag);
+  const saveFailed = useSyncExternalStore(saveStatus.subscribe, saveStatus.get, () => false);
   useEffect(() => {
-    if (state.loaded) saveData(state.data);
-  }, [state.data, state.loaded]);
+    if (state.loaded) saveStatus.set(!saveData(state.data));
+  }, [state.data, state.loaded, saveStatus]);
 
   const dispatch = useCallback((action: Action) => dispatchInternal(action), []);
 
@@ -94,13 +119,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({
       data: state.data,
       ready: state.loaded,
+      saveFailed,
       assessments,
       kpis,
       dispatch,
       loadSample,
       clearAll,
     }),
-    [state.data, state.loaded, assessments, kpis, dispatch, loadSample, clearAll],
+    [state.data, state.loaded, saveFailed, assessments, kpis, dispatch, loadSample, clearAll],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

@@ -26,20 +26,37 @@ export function translationPrompt(letter: string, language: LetterLanguage): str
   ].join("\n");
 }
 
+/** A translation failure whose `message` is written for the user. */
+export class TranslationError extends Error {
+  override name = "TranslationError";
+}
+
+const SERVICE_UNAVAILABLE =
+  "Gemini could not translate the letter right now. Check your connection and try again.";
+
 /**
  * Translates a reminder letter and rejects the result if any figure changed, so a model
  * mistake can never put a wrong amount or date into a legal letter.
+ *
+ * Every failure is a {@link TranslationError} with a user-facing message; the underlying
+ * service error (which can mention SDK internals) is kept as its `cause`.
  */
 export async function translateLetter(
   letter: string,
   language: LetterLanguage,
   generate: TextGenerator,
 ): Promise<string> {
-  const translated = (await generate(translationPrompt(letter, language))).trim();
-  if (!translated) throw new Error("Gemini returned an empty reply.");
+  let reply: string;
+  try {
+    reply = await generate(translationPrompt(letter, language));
+  } catch (cause) {
+    throw new TranslationError(SERVICE_UNAVAILABLE, { cause });
+  }
+  const translated = reply.trim();
+  if (!translated) throw new TranslationError("Gemini returned an empty reply.");
   const missing = missingFacts(letter, translated);
   if (missing.length > 0) {
-    throw new Error(
+    throw new TranslationError(
       `Translation rejected because it changed these details: ${missing.slice(0, 3).join(", ")}.`,
     );
   }

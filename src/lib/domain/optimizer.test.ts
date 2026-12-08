@@ -1,5 +1,6 @@
 import { assessAll, assessInvoice } from "./assess";
-import { oldestFirstPlan, perRupeeBenefit, planPayments } from "./optimizer";
+import { comparePlans, oldestFirstPlan, perRupeeBenefit, planPayments } from "./optimizer";
+import type { PaymentPlan } from "./optimizer";
 import { TEST_SETTINGS, makeInvoice, seededRandom } from "./test-utils";
 import type { Invoice } from "./types";
 
@@ -97,5 +98,18 @@ describe("planPayments", () => {
       expect(paid).toBeLessThanOrEqual(budget + 0.01);
       expect(smart.totalBenefit).toBeGreaterThanOrEqual(baseline.totalBenefit - 1);
     }
+  });
+});
+
+describe("comparePlans", () => {
+  const plan = (totalBenefit: number) => ({ totalBenefit }) as PaymentPlan;
+  it("reports absolute and relative gain over the baseline", () => {
+    expect(comparePlans(plan(150), plan(100))).toEqual({ gain: 50, gainPct: 0.5 });
+  });
+  it("has no relative gain when the baseline protects nothing", () => {
+    expect(comparePlans(plan(80), plan(0))).toEqual({ gain: 80, gainPct: null });
+  });
+  it("is zero when both plans are equal", () => {
+    expect(comparePlans(plan(42), plan(42)).gain).toBe(0);
   });
 });

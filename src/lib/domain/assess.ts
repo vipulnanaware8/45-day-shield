@@ -1,5 +1,5 @@
 import { checkCoverage } from "./coverage";
-import { diffDays, fyEndFor } from "./dates";
+import { diffDays, formatDate, fyEndFor } from "./dates";
 import { acceptanceDateFor, creditDaysFor, deadlineFor } from "./deadline";
 import { section16Interest } from "./interest";
 import { roundMoney } from "./money";
@@ -119,11 +119,11 @@ export function explainStatus(a: Assessment): string {
         : `Paid after the ${a.creditDays}-day limit but within the same financial year, so still deductible. Sec 16 interest is payable and never deductible.`;
     case "OVERDUE":
       return a.recoverableAmount > 0
-        ? `Overdue by ${-a.daysRemaining} days. Pay before ${a.expenseFyEnd} to keep the deduction in this financial year.`
+        ? `Overdue by ${-a.daysRemaining} days. Pay by ${formatDate(a.expenseFyEnd)} to keep the deduction in this financial year.`
         : `Overdue by ${-a.daysRemaining} days and the financial year has closed. The deduction is lost for that year under ${provisionFor(a.invoice.invoiceDate).section}.`;
     case "DUE_SOON":
-      return `Deadline in ${a.daysRemaining} day(s). Pay by ${a.deadline} to stay compliant.`;
+      return `Deadline in ${a.daysRemaining} day${a.daysRemaining === 1 ? "" : "s"}. Pay by ${formatDate(a.deadline)} to stay compliant.`;
     case "OPEN":
-      return `Within the ${a.creditDays}-day credit period. Pay by ${a.deadline}.`;
+      return `Within the ${a.creditDays}-day credit period. Pay by ${formatDate(a.deadline)}.`;
   }
 }

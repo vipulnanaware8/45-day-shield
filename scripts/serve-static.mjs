@@ -2,7 +2,8 @@
 // Mirrors Firebase Hosting's `cleanUrls`: /dashboard serves out/dashboard.html.
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { extname, join, normalize, resolve } from "node:path";
+import { extname, join, resolve } from "node:path";
+import { resolveInRoot } from "./static-path.mjs";
 
 const root = resolve(process.argv[2] ?? "out");
 const port = Number(process.argv[3] ?? 3100);
@@ -28,9 +29,8 @@ const SECURITY_HEADERS = Object.fromEntries(
 );
 
 function resolveFile(urlPath) {
-  const safe = normalize(decodeURIComponent(urlPath)).replace(/^([/\\])+/, "");
-  const base = join(root, safe);
-  if (!base.startsWith(root)) return null; // path traversal guard
+  const base = resolveInRoot(root, urlPath);
+  if (!base) return null;
   for (const candidate of [base, `${base}.html`, join(base, "index.html")]) {
     if (existsSync(candidate) && statSync(candidate).isFile()) return candidate;
   }

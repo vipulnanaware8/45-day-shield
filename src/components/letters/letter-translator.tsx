@@ -7,6 +7,7 @@ import {
   LETTER_LANGUAGES,
   type LetterLanguage,
   type TextGenerator,
+  TranslationError,
   translateLetter,
 } from "@/lib/services/ai/translate";
 
@@ -38,9 +39,11 @@ export function LetterTranslator({
       const text = await translateLetter(letter, language, generate);
       setResult({ state: "done", text, language });
     } catch (error) {
+      // Only our own errors carry user-facing text; anything else stays in the console.
+      if (!(error instanceof TranslationError)) console.error(error);
       setResult({
         state: "error",
-        message: error instanceof Error ? error.message : "Translation failed.",
+        message: error instanceof TranslationError ? error.message : "Translation failed.",
       });
     }
   }

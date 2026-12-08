@@ -2,6 +2,7 @@ import { z } from "zod";
 import { MAX_INVOICE_AMOUNT, MAX_TEXT_LENGTH } from "./constants";
 import { normalizeUdyam } from "./coverage";
 import { isValidIsoDate, normalizeDate } from "./dates";
+import { stripCurrencyFormatting } from "./money";
 import type { CashFlowItem } from "./forecast";
 import type { Invoice, Settings } from "./types";
 
@@ -37,7 +38,7 @@ const flexibleDate = z.string({ error: "Required" }).transform((value, ctx) => {
 
 /** Parses "₹1,23,456.50", "1 23 456" or 123456 into a number. */
 const rupees = z.preprocess(
-  (value) => (typeof value === "string" ? value.replace(/[₹,\s]|INR|Rs\.?/gi, "") : value),
+  (value) => (typeof value === "string" ? stripCurrencyFormatting(value) : value),
   z.coerce
     .number({ error: "Must be a number" })
     .min(0, "Cannot be negative")

@@ -1,6 +1,6 @@
 import { CalendarPlus, CheckCircle2, Trash2 } from "lucide-react";
 import type { Assessment } from "@/lib/domain/types";
-import { googleCalendarUrl, upcomingDeadlines } from "@/lib/services/calendar";
+import { googleCalendarUrl, hasUpcomingDeadline } from "@/lib/services/calendar";
 
 const ICON_BUTTON =
   "inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-700 hover:bg-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 dark:text-zinc-300 dark:hover:bg-zinc-800";
@@ -29,7 +29,7 @@ export function InvoiceActions({ assessment, onMarkPaid, onDelete }: InvoiceActi
           <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
         </button>
       )}
-      {upcomingDeadlines([assessment]).length > 0 && (
+      {hasUpcomingDeadline(assessment) && (
         <a
           className={ICON_BUTTON}
           href={googleCalendarUrl(assessment)}

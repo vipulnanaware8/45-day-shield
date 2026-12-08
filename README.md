@@ -121,7 +121,7 @@ See [SECURITY.md](SECURITY.md). In short:
 - Zod validation on every input and on stored data.
 - 5 MB / 10,000-row upload limits.
 - Protection against CSV formula injection in exports.
-- `npm audit` runs in CI; Dependabot proposes updates weekly.
+- `npm audit --omit=dev` runs in CI on every push (fails on high-severity issues).
 
 ## Accessibility
 

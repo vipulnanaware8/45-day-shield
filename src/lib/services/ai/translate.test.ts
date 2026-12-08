@@ -1,5 +1,5 @@
 import { DEFAULT_GEMINI_MODEL, readAiConfig } from "./config";
-import { missingFacts, translateLetter, translationPrompt } from "./translate";
+import { TranslationError, missingFacts, translateLetter, translationPrompt } from "./translate";
 
 const LETTER =
   "Invoice SG/25-26/014 dated 2026-05-01: outstanding ₹1,00,000, interest 18.75% a year. See https://samadhaan.msme.gov.in.";
@@ -20,6 +20,15 @@ describe("translateLetter", () => {
     await expect(translateLetter(LETTER, "Tamil", () => Promise.resolve(" "))).rejects.toThrow(
       "empty",
     );
+  });
+
+  it("hides service internals behind a user-facing message but keeps the cause", async () => {
+    const failure = new Error('FirebaseError: AI: fetch failed (ai/fetch-error) {"code":503}');
+    const result = translateLetter(LETTER, "Gujarati", () => Promise.reject(failure));
+    await expect(result).rejects.toBeInstanceOf(TranslationError);
+    await expect(result).rejects.toThrow(/could not translate the letter right now/);
+    await expect(result).rejects.not.toThrow(/FirebaseError/);
+    await expect(result).rejects.toHaveProperty("cause", failure);
   });
 
   it("lists each missing fact once", () => {

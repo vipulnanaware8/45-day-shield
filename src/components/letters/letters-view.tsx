@@ -6,7 +6,7 @@ import { useStore } from "@/components/store-provider";
 import { EmptyState, LoadingState } from "@/components/ui/page-states";
 import { INPUT_CLASS, SECONDARY_BUTTON } from "@/components/ui/styles";
 import { MAX_TEXT_LENGTH } from "@/lib/domain/constants";
-import { type LetterTone, buildReminderLetter } from "@/lib/domain/letters";
+import { type LetterTone, buildReminderLetter, letterItems } from "@/lib/domain/letters";
 import { formatInr } from "@/lib/domain/money";
 import { readAiConfig } from "@/lib/services/ai/config";
 import { createGeminiGenerator } from "@/lib/services/ai/gemini";
@@ -50,17 +50,22 @@ export function LettersView({ generate = defaultGenerator }: { generate?: TextGe
   const selectedParty = party || parties[0]?.[0] || "";
   const sender = sanitizeText(fromName).slice(0, MAX_TEXT_LENGTH) || "[Your business name]";
 
+  const partyAssessments = useMemo(
+    () => assessments.filter((a) => a.invoice.supplierName === selectedParty),
+    [assessments, selectedParty],
+  );
+
   const letter = useMemo(
     () =>
       buildReminderLetter({
         tone,
         fromName: sender,
         toName: selectedParty,
-        assessments: assessments.filter((a) => a.invoice.supplierName === selectedParty),
+        assessments: partyAssessments,
         bankRate: data.settings.bankRate,
         date: data.settings.asOf,
       }),
-    [tone, sender, selectedParty, assessments, data.settings.bankRate, data.settings.asOf],
+    [tone, sender, selectedParty, partyAssessments, data.settings.bankRate, data.settings.asOf],
   );
 
   if (!ready) return <LoadingState />;
@@ -88,9 +93,10 @@ export function LettersView({ generate = defaultGenerator }: { generate?: TextGe
         <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
           For <strong>micro and small suppliers</strong>: import your receivables with the
-          customer&apos;s name in the party column and your Udyam number on each row. Each letter
-          lists only overdue or open invoices covered by the MSMED Act, with interest computed under
-          Section 16.
+          customer&apos;s name in the party column and your Udyam number on each row. Letters list
+          only unpaid invoices covered by the MSMED Act, with interest computed under Section 16. A
+          polite reminder also lists invoices not yet due; firm and legal letters list only overdue
+          ones.
         </span>
       </p>
 
@@ -215,8 +221,9 @@ export function LettersView({ generate = defaultGenerator }: { generate?: TextGe
           </>
         ) : (
           <p className="rounded-xl border border-dashed border-zinc-300 p-6 dark:border-zinc-700">
-            No MSMED-covered invoice is outstanding for this party — there is nothing to remind them
-            about.
+            {tone !== "POLITE" && letterItems(partyAssessments, "POLITE").length > 0
+              ? "Nothing is overdue for this party yet. A firm reminder or legal notice can only cite invoices past their legal deadline — send a polite reminder instead."
+              : "No MSMED-covered invoice is outstanding for this party — there is nothing to remind them about."}
           </p>
         )}
       </section>

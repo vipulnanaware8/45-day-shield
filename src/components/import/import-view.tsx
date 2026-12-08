@@ -4,6 +4,7 @@ import { Download, FlaskConical, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "@/components/store-provider";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/components/ui/styles";
 import { invoicesToCsv } from "@/lib/services/csv";
 import { downloadText } from "@/lib/services/download";
@@ -14,6 +15,7 @@ export function ImportView() {
   const { data, ready, dispatch, loadSample, clearAll } = useStore();
   const [notice, setNotice] = useState("");
   const count = data.invoices.length;
+  const invoicesText = `${count} invoice${count === 1 ? "" : "s"}`;
 
   return (
     <div className="flex flex-col gap-10">
@@ -29,23 +31,23 @@ export function ImportView() {
           Quick start
         </h2>
         <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
-          {ready
-            ? `You have ${count} invoice${count === 1 ? "" : "s"} loaded.`
-            : "Loading your saved data…"}
+          {ready ? `You have ${invoicesText} loaded.` : "Loading your saved data…"}
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <button
-            type="button"
+          <ConfirmButton
             className={PRIMARY_BUTTON}
             disabled={!ready}
-            onClick={() => {
+            requireConfirmation={count > 0}
+            question={`Replace your ${invoicesText} with the sample data?`}
+            confirmLabel="Replace with sample"
+            onConfirm={() => {
               loadSample();
               setNotice("Sample data loaded.");
             }}
           >
             <FlaskConical aria-hidden="true" className="h-4 w-4" />
             Load sample data
-          </button>
+          </ConfirmButton>
           <a href="/template.csv" download className={SECONDARY_BUTTON}>
             <Download aria-hidden="true" className="h-4 w-4" />
             Download CSV template
@@ -62,17 +64,18 @@ export function ImportView() {
                 <Download aria-hidden="true" className="h-4 w-4" />
                 Export invoices
               </button>
-              <button
-                type="button"
+              <ConfirmButton
                 className={SECONDARY_BUTTON}
-                onClick={() => {
+                question={`Delete all ${invoicesText} from this browser? This cannot be undone.`}
+                confirmLabel="Delete everything"
+                onConfirm={() => {
                   clearAll();
                   setNotice("All data cleared from this browser.");
                 }}
               >
                 <Trash2 aria-hidden="true" className="h-4 w-4" />
                 Clear all data
-              </button>
+              </ConfirmButton>
               <Link href="/dashboard" className={PRIMARY_BUTTON}>
                 Open dashboard →
               </Link>
