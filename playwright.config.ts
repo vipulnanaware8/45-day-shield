@@ -12,13 +12,19 @@ export default defineConfig({
     baseURL: process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`,
     trace: "on-first-retry",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      // Locally, reuse the installed Google Chrome; CI installs Playwright's Chromium.
+      use: { ...devices["Desktop Chrome"], channel: process.env.CI ? undefined : "chrome" },
+    },
+  ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
         command: `npm run start -- -p ${PORT}`,
         port: PORT,
-        reuseExistingServer: !process.env.CI,
+        reuseExistingServer: false,
         timeout: 120_000,
       },
 });

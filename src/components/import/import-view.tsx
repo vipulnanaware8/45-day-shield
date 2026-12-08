@@ -37,6 +37,7 @@ export function ImportView() {
           <button
             type="button"
             className={PRIMARY_BUTTON}
+            disabled={!ready}
             onClick={() => {
               loadSample();
               setNotice("Sample data loaded.");
@@ -89,6 +90,7 @@ export function ImportView() {
           “Party Name” and “Bill Date” are recognised. Dates may be dd/mm/yyyy.
         </p>
         <FileImport
+          disabled={!ready}
           onImport={(invoices, mode) => {
             dispatch({ type: "importInvoices", invoices, mode });
             setNotice(`${invoices.length} invoices imported.`);

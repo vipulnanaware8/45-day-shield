@@ -85,6 +85,8 @@ export interface Kpis {
   overdueCount: number;
   dueSoonAmount: number;
   dueSoonCount: number;
+  /** Overdue amount still payable before the expense FY closes (saves `taxAtRisk`). */
+  recoverableAmount: number;
   taxAtRisk: number;
   taxLost: number;
   interestAccrued: number;

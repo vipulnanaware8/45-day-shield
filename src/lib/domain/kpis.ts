@@ -1,3 +1,4 @@
+import { addDays, diffDays } from "./dates";
 import { roundMoney } from "./money";
 import type { Assessment, Kpis } from "./types";
 
@@ -11,6 +12,7 @@ export function computeKpis(assessments: readonly Assessment[]): Kpis {
     overdueCount: 0,
     dueSoonAmount: 0,
     dueSoonCount: 0,
+    recoverableAmount: 0,
     taxAtRisk: 0,
     taxLost: 0,
     interestAccrued: 0,
@@ -23,6 +25,7 @@ export function computeKpis(assessments: readonly Assessment[]): Kpis {
     if (!a.covered) continue;
     k.coveredCount += 1;
     k.msePayables += a.outstanding;
+    k.recoverableAmount += a.recoverableAmount;
     k.taxAtRisk += a.taxAtRisk;
     k.taxLost += a.taxLost;
     k.interestAccrued += a.interestAccrued;
@@ -42,11 +45,47 @@ export function computeKpis(assessments: readonly Assessment[]): Kpis {
   k.msePayables = roundMoney(k.msePayables);
   k.overdueAmount = roundMoney(k.overdueAmount);
   k.dueSoonAmount = roundMoney(k.dueSoonAmount);
+  k.recoverableAmount = roundMoney(k.recoverableAmount);
   k.taxAtRisk = roundMoney(k.taxAtRisk);
   k.taxLost = roundMoney(k.taxLost);
   k.interestAccrued = roundMoney(k.interestAccrued);
   k.complianceScore = judged === 0 ? null : onTime / judged;
   return k;
+}
+
+export interface WeekBucket {
+  label: string;
+  start: string;
+  end: string;
+  amount: number;
+  count: number;
+}
+
+/**
+ * Covered, unpaid amounts grouped by when they fall due: an "Overdue" bucket followed by
+ * `weeks` consecutive 7-day buckets starting at `asOf`.
+ */
+export function dueByWeek(
+  assessments: readonly Assessment[],
+  asOf: string,
+  weeks = 8,
+): WeekBucket[] {
+  const buckets: WeekBucket[] = [
+    { label: "Overdue", start: "", end: addDays(asOf, -1), amount: 0, count: 0 },
+  ];
+  for (let w = 0; w < weeks; w += 1) {
+    const start = addDays(asOf, w * 7);
+    buckets.push({ label: `Wk ${w + 1}`, start, end: addDays(start, 6), amount: 0, count: 0 });
+  }
+  for (const a of assessments) {
+    if (!a.covered || a.outstanding <= 0) continue;
+    const index = a.deadline < asOf ? 0 : 1 + Math.floor(diffDays(asOf, a.deadline) / 7);
+    const bucket = buckets[index];
+    if (!bucket) continue; // beyond the window
+    bucket.amount = roundMoney(bucket.amount + a.outstanding);
+    bucket.count += 1;
+  }
+  return buckets;
 }
 
 export interface SupplierExposure {

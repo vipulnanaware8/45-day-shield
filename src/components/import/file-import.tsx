@@ -10,9 +10,11 @@ export type ImportMode = "replace" | "append";
 
 interface FileImportProps {
   onImport: (invoices: Invoice[], mode: ImportMode) => void;
+  /** Disables the control until the app is interactive. */
+  disabled?: boolean;
 }
 
-export function FileImport({ onImport }: FileImportProps) {
+export function FileImport({ onImport, disabled = false }: FileImportProps) {
   const inputId = useId();
   const hintId = useId();
   const [mode, setMode] = useState<ImportMode>("replace");
@@ -94,7 +96,7 @@ export function FileImport({ onImport }: FileImportProps) {
           accept=".csv,text/csv"
           aria-describedby={hintId}
           className="sr-only"
-          disabled={busy}
+          disabled={busy || disabled}
           onChange={(e) => {
             void handleFile(e.target.files?.[0]);
             e.target.value = "";

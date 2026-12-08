@@ -2,6 +2,7 @@ import {
   addDays,
   diffDays,
   fyEndFor,
+  formatDate,
   fyLabel,
   isValidIsoDate,
   maxDate,
@@ -86,6 +87,9 @@ describe("financial year helpers", () => {
 });
 
 describe("misc", () => {
+  it("formats dates for display", () => {
+    expect(formatDate("2025-06-15")).toBe("15 Jun 2025");
+  });
   it("todayIso uses local calendar components", () => {
     expect(todayIso(new Date(2025, 0, 5, 23, 59))).toBe("2025-01-05");
   });

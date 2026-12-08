@@ -86,6 +86,18 @@ export function todayIso(now: Date = new Date()): IsoDate {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
+const displayFormatter = new Intl.DateTimeFormat("en-IN", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** Human-readable date such as "15 Jun 2025" (time-zone safe). */
+export function formatDate(iso: IsoDate): string {
+  return displayFormatter.format(parseIsoDate(iso));
+}
+
 export function maxDate(a: IsoDate, b: IsoDate): IsoDate {
   return a >= b ? a : b;
 }
