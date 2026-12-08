@@ -21,6 +21,11 @@ export default defineConfig({
       // Locally, reuse the installed Google Chrome; CI installs Playwright's Chromium.
       use: { ...devices["Desktop Chrome"], channel: process.env.CI ? undefined : "chrome" },
     },
+    {
+      // Phone-sized viewport with touch: catches layout and target-size regressions.
+      name: "mobile",
+      use: { ...devices["Pixel 7"], channel: process.env.CI ? undefined : "chrome" },
+    },
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined

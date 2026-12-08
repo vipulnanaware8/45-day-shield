@@ -1,8 +1,8 @@
 # 45-Day Shield
 
 [![CI](https://github.com/vipulnanaware8/45-day-shield/actions/workflows/ci.yml/badge.svg)](https://github.com/vipulnanaware8/45-day-shield/actions/workflows/ci.yml)
-![Coverage](https://img.shields.io/badge/coverage-96.4%25-brightgreen)
-![Tests](https://img.shields.io/badge/tests-341%20unit%20%2B%2036%20e2e-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-96.9%25-brightgreen)
+![Tests](https://img.shields.io/badge/tests-351%20unit%20%2B%2072%20e2e-brightgreen)
 ![WCAG](https://img.shields.io/badge/WCAG%202.2-AA-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -149,11 +149,11 @@ Built to WCAG 2.2 AA:
 
 ## Testing
 
-| Suite                                         | Count                                                                            | Command                        |
-| --------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------ |
-| Unit and component (Vitest)                   | 341 tests, **96.4% lines / 91.5% branches** on `src/lib` and `src/components`    | `npm run test:coverage`        |
-| End-to-end + accessibility (Playwright + axe) | 36 tests, including CSP enforcement, 360px dark mode and a live-site smoke suite | `npm run build && npm run e2e` |
-| Everything (format, lint, types, unit)        | —                                                                                | `npm run check`                |
+| Suite                                         | Count                                                                                                           | Command                        |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Unit and component (Vitest)                   | 351 tests, **96.9% lines / 92.4% branches** on `src/lib` and `src/components`                                   | `npm run test:coverage`        |
+| End-to-end + accessibility (Playwright + axe) | 36 tests × desktop and mobile (Pixel 7), including CSP enforcement, 360px dark mode and a live-site smoke suite | `npm run build && npm run e2e` |
+| Everything (format, lint, types, unit)        | —                                                                                                               | `npm run check`                |
 
 The tests cover statutory edge cases (day 45 vs day 46, FY-end crossover, partial payments, traders, registration dates) and property tests: the optimiser is never worse than oldest-first and never exceeds the budget. There is also a performance test (10,000 invoices assessed in under 200 ms). CI runs every suite on each push.
 

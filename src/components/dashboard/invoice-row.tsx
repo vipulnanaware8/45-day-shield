@@ -1,3 +1,4 @@
+import { NameCell } from "@/components/ui/table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { explainStatus } from "@/lib/domain/assess";
 import { COVERAGE_EXPLANATION } from "@/lib/domain/coverage";
@@ -23,12 +24,7 @@ interface InvoiceRowProps {
 export function InvoiceRow({ assessment: a, onMarkPaid, onDelete }: InvoiceRowProps) {
   return (
     <tr key={a.invoice.id} className="border-t border-zinc-200 align-top dark:border-zinc-800">
-      <th scope="row" className="px-3 py-2 font-normal">
-        <span className="block font-medium">{a.invoice.supplierName}</span>
-        <span className="block text-xs text-zinc-600 dark:text-zinc-400">
-          {a.invoice.invoiceNo}
-        </span>
-      </th>
+      <NameCell name={a.invoice.supplierName} detail={a.invoice.invoiceNo} />
       <td className="px-3 py-2 whitespace-nowrap">{formatDate(a.invoice.invoiceDate)}</td>
       <td className="px-3 py-2 whitespace-nowrap">
         {formatDate(a.deadline)}

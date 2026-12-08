@@ -1,6 +1,7 @@
 import { Download, Printer } from "lucide-react";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SECONDARY_BUTTON } from "@/components/ui/styles";
+import { CELL, type Column, NUM_CELL, NameCell, ROW, TableHeader } from "@/components/ui/table";
 import { TableScroll } from "@/components/ui/table-scroll";
 import { formatDate } from "@/lib/domain/dates";
 import { formatInr } from "@/lib/domain/money";
@@ -8,7 +9,7 @@ import type { PlanLine, PaymentPlan } from "@/lib/domain/optimizer";
 import { downloadText } from "@/lib/services/download";
 import { planToCsv } from "@/lib/services/exports";
 
-const COLUMNS: readonly { label: string; numeric?: boolean }[] = [
+const COLUMNS: readonly Column[] = [
   { label: "#" },
   { label: "Supplier / invoice" },
   { label: "Deadline" },
@@ -18,24 +19,19 @@ const COLUMNS: readonly { label: string; numeric?: boolean }[] = [
   { label: "Tax protected", numeric: true },
   { label: "Interest avoided", numeric: true },
 ];
-const CELL = "px-3 py-2";
-const NUM = `${CELL} text-right tabular-nums`;
 
 function PlanRow({ line, rank }: { line: PlanLine; rank: number }) {
   const { invoice, deadline, status, outstanding } = line.assessment;
   return (
-    <tr className="border-t border-zinc-200 dark:border-zinc-800">
+    <tr className={ROW}>
       <td className={`${CELL} tabular-nums`}>{rank}</td>
-      <th scope="row" className={`${CELL} font-normal`}>
-        <span className="block font-medium">{invoice.supplierName}</span>
-        <span className="block text-xs text-zinc-600 dark:text-zinc-400">{invoice.invoiceNo}</span>
-      </th>
+      <NameCell name={invoice.supplierName} detail={invoice.invoiceNo} />
       <td className={`${CELL} whitespace-nowrap`}>{formatDate(deadline)}</td>
       <td className={CELL}>
         <StatusBadge status={status} />
       </td>
-      <td className={NUM}>{formatInr(outstanding)}</td>
-      <td className={`${NUM} font-semibold`}>
+      <td className={NUM_CELL}>{formatInr(outstanding)}</td>
+      <td className={`${NUM_CELL} font-semibold`}>
         {formatInr(line.pay)}
         {line.pay < outstanding && (
           <span className="block text-xs font-normal text-zinc-600 dark:text-zinc-400">
@@ -43,8 +39,8 @@ function PlanRow({ line, rank }: { line: PlanLine; rank: number }) {
           </span>
         )}
       </td>
-      <td className={NUM}>{formatInr(line.taxProtected)}</td>
-      <td className={NUM}>{formatInr(line.interestAvoided)}</td>
+      <td className={NUM_CELL}>{formatInr(line.taxProtected)}</td>
+      <td className={NUM_CELL}>{formatInr(line.interestAvoided)}</td>
     </tr>
   );
 }
@@ -79,15 +75,7 @@ export function PlanTable({ plan }: { plan: PaymentPlan }) {
           <caption className="sr-only">
             Pay-First Plan: invoices to pay in priority order with the amount to pay now
           </caption>
-          <thead className="bg-zinc-50 dark:bg-zinc-900">
-            <tr>
-              {COLUMNS.map((c) => (
-                <th key={c.label} scope="col" className={c.numeric ? `${CELL} text-right` : CELL}>
-                  {c.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
+          <TableHeader columns={COLUMNS} />
           <tbody>
             {empty && (
               <tr>
