@@ -160,7 +160,8 @@ const OPENING_BUFFER_DAYS = 14;
 export function buildSampleInvoices(asOf: IsoDate): Invoice[] {
   const counters = new Map<string, number>();
   return SPECS.map(([supplierIndex, daysAgo, amount, credit, payment], i) => {
-    const s = SUPPLIERS[supplierIndex]!;
+    const s = SUPPLIERS[supplierIndex];
+    if (!s) throw new Error(`Sample spec ${i} refers to unknown supplier ${supplierIndex}`);
     const n = (counters.get(s.code) ?? 100) + 1;
     counters.set(s.code, n);
     const invoice: Invoice = {

@@ -29,7 +29,7 @@ Please report security issues privately through **GitHub → Security → Report
 | Unneeded browser features                | `Permissions-Policy` disables camera, microphone, geolocation, payment and more                                         |
 | Vulnerable dependencies                  | `npm audit --omit=dev` checked before each release; lint, type-check, tests and e2e run in CI                           |
 
-Headers are set in [`firebase.json`](firebase.json). The header policy must allow `'unsafe-inline'` because Next.js hydration scripts differ per page, so the build ([`scripts/harden-csp.mjs`](scripts/harden-csp.mjs)) adds a second, per-page policy listing the SHA-256 of each inline script. Browsers enforce both, so an injected inline script is blocked (covered by an end-to-end test).
+Headers are set in [`firebase.json`](firebase.json): `frame-ancestors 'none'`, `object-src 'none'`, `base-uri`, `form-action`, `upgrade-insecure-requests`, HSTS, `X-Frame-Options`, nosniff, Referrer-Policy, Permissions-Policy and COOP. The content policy itself is per page: the build ([`scripts/harden-csp.mjs`](scripts/harden-csp.mjs)) inserts a `<meta>` policy into every HTML file, before any script, that allows only that page's own inline scripts by SHA-256 hash. **No page allows `'unsafe-inline'` scripts**, so an injected script cannot run. `style-src` keeps `'unsafe-inline'` for React style attributes, which cannot execute code. A live smoke test checks both layers on every push.
 
 ## Supported versions
 

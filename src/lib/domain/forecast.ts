@@ -109,9 +109,11 @@ export function summarizeByWeek(points: readonly ForecastPoint[], stepDays = 7):
   const weeks: ForecastWeek[] = [];
   for (let i = 0; i < points.length; i += stepDays) {
     const week = points.slice(i, i + stepDays);
-    const last = week[week.length - 1]!;
+    const first = week[0];
+    const last = week.at(-1);
+    if (!first || !last) continue; // unreachable: i < points.length guarantees one point
     weeks.push({
-      from: week[0]!.date,
+      from: first.date,
       to: last.date,
       inflow: roundMoney(week.reduce((s, p) => s + p.inflow, 0)),
       outflow: roundMoney(week.reduce((s, p) => s + p.outflow, 0)),

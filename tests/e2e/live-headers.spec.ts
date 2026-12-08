@@ -16,11 +16,14 @@ test("@smoke deployed pages send the security headers", async ({ request }) => {
   expect(h["cache-control"]).toBe("no-cache");
 });
 
-test("@smoke every page carries a hash-based script policy", async ({ request }) => {
+test("@smoke every page carries a hash-based policy without unsafe-inline scripts", async ({
+  request,
+}) => {
   for (const path of ["/", "/dashboard", "/plan", "/report"]) {
     const html = await (await request.get(path)).text();
+    expect(html.match(/script-src [^;"]*/)?.[0], path).not.toContain("unsafe-inline");
     expect(html, path).toMatch(
-      /http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-/,
+      /http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/,
     );
   }
 });

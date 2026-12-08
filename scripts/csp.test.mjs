@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { createHash } from "node:crypto";
-import { addScriptPolicy, inlineScriptHashes } from "./csp.mjs";
+import { addPagePolicy, inlineScriptHashes } from "./csp.mjs";
 
 const hash = (body) => `'sha256-${createHash("sha256").update(body).digest("base64")}'`;
 
@@ -13,13 +13,16 @@ describe("static-export CSP", () => {
   });
 
   it("places the policy before the first script, without unsafe-inline", () => {
-    const result = addScriptPolicy(HTML);
+    const result = addPagePolicy(HTML);
     expect(result.indexOf("Content-Security-Policy")).toBeLessThan(result.indexOf("<script"));
-    expect(result).toContain(hash("one()"));
-    expect(result).not.toContain("unsafe-inline");
+    const scriptSrc = result.match(/script-src [^;"]*/)?.[0] ?? "";
+    expect(scriptSrc).toContain(hash("one()"));
+    expect(scriptSrc).not.toContain("unsafe-inline");
+    expect(result).toContain("default-src 'self'");
+    expect(result).toContain("object-src 'none'");
   });
 
   it("fails the build when there is nowhere safe to put the policy", () => {
-    expect(() => addScriptPolicy("<html></html>")).toThrow("charset");
+    expect(() => addPagePolicy("<html></html>")).toThrow("charset");
   });
 });

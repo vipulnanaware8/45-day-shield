@@ -41,6 +41,15 @@ const eslintConfig = defineConfig([
       eqeqeq: ["error", "always"],
     },
   },
+  {
+    // App code proves values exist instead of asserting it; tests may assert freely.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/**/*.test.{ts,tsx}", "src/test/**"],
+    rules: {
+      "@typescript-eslint/no-non-null-assertion": "error",
+      "@typescript-eslint/consistent-type-imports": "error",
+    },
+  },
   globalIgnores([
     ".next/**",
     "out/**",
