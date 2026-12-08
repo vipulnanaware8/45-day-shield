@@ -97,7 +97,7 @@ A standalone, privacy-first web app. All financial computation runs **client-sid
 ### 2.3 Operating environment
 
 - Modern browsers (Chrome, Edge, Firefox, Safari — latest 2 versions), desktop and mobile (≥360 px).
-- Hosted on Vercel (static and edge), with no server database.
+- Static export (Next.js `output: "export"`) hosted on **Firebase Hosting** (global CDN, HTTPS, security headers in `firebase.json`), with no server database. Live: https://msme-45-day-shield.web.app
 
 ### 2.4 Design & implementation constraints (hackathon rules)
 
@@ -340,10 +340,8 @@ flowchart LR
   D --> C6[Pay-First optimiser]
   D --> UI
   UI --> E[Exports: CSV / Print / Letters]
-  UI -.optional.-> AI[/api/letter - server-side AI, rate-limited/]
-  subgraph Vercel
+  subgraph FH[Firebase Hosting - static CDN, security headers]
     UI
-    AI
   end
 ```
 
@@ -445,7 +443,7 @@ flowchart TD
 **Golden rules for all 6 hours**
 
 1. Work only on `main`. Never create a branch.
-2. Commit at the end of every task (conventional commits). Push and Vercel auto-deploys.
+2. Commit at the end of every task (conventional commits). Push, then `npm run deploy` publishes to Firebase Hosting.
 3. Domain logic is pure TypeScript and gets tested _as it is written_.
 4. If a phase overruns by more than 15 minutes, drop its **S/C** items, never the tests.
 5. Every phase ends with this gate: `npm run lint && npm run typecheck && npm test && npm run build` all green.
@@ -502,7 +500,7 @@ gantt
 - [ ] `.gitignore` (node_modules, .next, coverage, playwright-report, .env*), `.env.example`, `LICENSE` (MIT)
 - [ ] `.github/workflows/ci.yml`: install → lint → typecheck → test → build. Add `.github/dependabot.yml`.
 - [ ] Folder skeleton: `src/lib/domain`, `src/lib/services`, `src/components`, `src/app`, `tests/e2e`
-- [ ] Connect Vercel to the repo and deploy the placeholder page.
+- [x] Deploy the static export to Firebase Hosting (`npm run deploy`) → https://msme-45-day-shield.web.app
 
 **Exit gate:** the live URL opens, CI is green, `git branch -a` shows only `main`.
 **Commit:** `chore: scaffold Next.js app with CI and tooling`

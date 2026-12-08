@@ -22,7 +22,7 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `npm run start -- -p ${PORT}`,
+        command: `node scripts/serve-static.mjs out ${PORT}`,
         port: PORT,
         reuseExistingServer: false,
         timeout: 120_000,
