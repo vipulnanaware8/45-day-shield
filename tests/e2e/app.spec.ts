@@ -5,7 +5,11 @@ async function loadSample(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "Try with sample data" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
+  // The sample is persisted to localStorage on click; a full load of the dashboard makes the
+  // helper independent of client-side navigation timing on a busy test machine.
+  await page.goto("/dashboard");
   await expect(page.getByRole("heading", { name: "Compliance dashboard" })).toBeVisible();
+  await expect(page.getByText(/tax at risk/i).first()).toBeVisible();
 }
 
 async function expectNoA11yViolations(page: Page) {
@@ -168,4 +172,20 @@ test.describe("accessibility (axe, WCAG 2.2 AA)", () => {
       await expectNoA11yViolations(page);
     });
   }
+});
+
+test("unknown routes show an accessible not-found page", async ({ page }) => {
+  await page.goto("/does-not-exist");
+  await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open dashboard" })).toBeVisible();
+  await expectNoA11yViolations(page);
+});
+
+test("pages carry social-sharing metadata", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    /opengraph-image/,
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /web\.app/);
 });

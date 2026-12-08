@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { StoreProvider } from "@/components/store-provider";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,6 +17,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: "/" },
   title: {
     default: "45-Day Shield — MSME payment compliance (Section 43B(h))",
     template: "%s · 45-Day Shield",
@@ -29,7 +32,10 @@ export const metadata: Metadata = {
       "Section 43B(h) compliance and cash-flow intelligence for Indian businesses. Runs entirely in your browser.",
     type: "website",
     locale: "en_IN",
+    url: "/",
+    siteName: "45-Day Shield",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

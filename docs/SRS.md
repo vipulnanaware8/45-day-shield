@@ -491,15 +491,15 @@ gantt
 
 **Objective:** satisfy the rule "Git & GitHub configured before development" and get a live URL immediately.
 
-- [ ] `git init -b main`, then `git config user.name/user.email`
-- [ ] `gh repo create 45-day-shield --public --source . --remote origin`
-- [ ] Scaffold: `npx create-next-app@latest . --ts --tailwind --eslint --app --src-dir --import-alias "@/*"`
-- [ ] Turn on TS `strict`. Add Prettier and `eslint-plugin-jsx-a11y`.
-- [ ] Install: `zod papaparse date-fns recharts lucide-react` + dev: `vitest @vitest/coverage-v8 @testing-library/react @testing-library/jest-dom jsdom @playwright/test @axe-core/playwright prettier`
-- [ ] npm scripts: `lint`, `typecheck`, `test`, `test:coverage`, `e2e`, `format`
-- [ ] `.gitignore` (node_modules, .next, coverage, playwright-report, .env*), `.env.example`, `LICENSE` (MIT)
-- [ ] `.github/workflows/ci.yml`: install → lint → typecheck → test → build. Add `.github/dependabot.yml`.
-- [ ] Folder skeleton: `src/lib/domain`, `src/lib/services`, `src/components`, `src/app`, `tests/e2e`
+- [x] `git init -b main`, then `git config user.name/user.email`
+- [x] `gh repo create 45-day-shield --public --source . --remote origin`
+- [x] Scaffold: `npx create-next-app@latest . --ts --tailwind --eslint --app --src-dir --import-alias "@/*"`
+- [x] Turn on TS `strict`. Add Prettier and `eslint-plugin-jsx-a11y`.
+- [x] Install: `zod papaparse date-fns recharts lucide-react` + dev: `vitest @vitest/coverage-v8 @testing-library/react @testing-library/jest-dom jsdom @playwright/test @axe-core/playwright prettier`
+- [x] npm scripts: `lint`, `typecheck`, `test`, `test:coverage`, `e2e`, `format`
+- [x] `.gitignore` (node_modules, .next, coverage, playwright-report, .env*), `.env.example`, `LICENSE` (MIT)
+- [x] `.github/workflows/ci.yml`: install → lint → typecheck → test → build. Add `.github/dependabot.yml`.
+- [x] Folder skeleton: `src/lib/domain`, `src/lib/services`, `src/components`, `src/app`, `tests/e2e`
 - [x] Deploy the static export to Firebase Hosting (`npm run deploy`) → https://msme-45-day-shield.web.app
 
 **Exit gate:** the live URL opens, CI is green, `git branch -a` shows only `main`.
@@ -547,14 +547,14 @@ Must-have test cases (`*.test.ts`, table-driven):
 
 ### 10.2 Phase 2 — Data Ingestion & State (50 min)
 
-- [ ] `services/csv.ts`: PapaParse with header mode, row → Zod `safeParse`, collect `{valid[], errors[{row, field, message}]}`
-- [ ] `services/sanitize.ts`: formula-injection guard (import + export) + tests
-- [ ] `services/storage.ts`: versioned localStorage load/save/clear, with try/catch and a schema check on load
-- [ ] `data/sample-invoices.ts`: about 40 realistic Pune invoices (mix of Micro/Small/Medium/Trader, paid/late/overdue, values ₹15k–₹12L)
-- [ ] `public/template.csv`
-- [ ] State: a React context `InvoiceStore` (invoices, settings, actions) with derived `assessments` via `useMemo`
-- [ ] Components: `FileDropzone` (keyboard-accessible, 5 MB limit), `ImportErrors` (table with caption), `InvoiceForm` (labels, `aria-describedby` errors)
-- [ ] Component tests: upload valid/invalid file, form validation messages
+- [x] `services/csv.ts`: PapaParse with header mode, row → Zod `safeParse`, collect `{valid[], errors[{row, field, message}]}`
+- [x] `services/sanitize.ts`: formula-injection guard (import + export) + tests
+- [x] `services/storage.ts`: versioned localStorage load/save/clear, with try/catch and a schema check on load
+- [x] `data/sample-invoices.ts`: about 40 realistic Pune invoices (mix of Micro/Small/Medium/Trader, paid/late/overdue, values ₹15k–₹12L)
+- [x] `public/template.csv`
+- [x] State: a React context `InvoiceStore` (invoices, settings, actions) with derived `assessments` via `useMemo`
+- [x] Components: `FileDropzone` (keyboard-accessible, 5 MB limit), `ImportErrors` (table with caption), `InvoiceForm` (labels, `aria-describedby` errors)
+- [x] Component tests: upload valid/invalid file, form validation messages
 
 **Exit gate:** load sample → state populated; a bad CSV shows row-level errors.
 **Commit:** `feat(import): CSV upload with validation, sanitisation and sample data`
@@ -565,13 +565,13 @@ Must-have test cases (`*.test.ts`, table-driven):
 
 Routes (App Router): `/` landing · `/dashboard` · `/plan` · `/forecast` · `/letters` · `/settings`
 
-- [ ] Layout: skip link, header with nav (`aria-current`), `main#main`, footer disclaimer, theme toggle
-- [ ] Landing: one-line value prop, a "Why 43B(h) matters" explainer with a ₹ example, and CTAs **Try sample data** and **Upload CSV**
-- [ ] `KpiCards` (6 cards, `en-IN` ₹ formatting)
-- [ ] `InvoiceTable`: sort, status filter, search, pagination, `StatusBadge` (icon + text + colour), and a "Why?" popover citing the law
-- [ ] `SettingsForm`: tax rate, bank rate, due-soon days, as-of date (time travel)
-- [ ] Charts (lazy via `next/dynamic`): tax-at-risk by supplier, due-per-week, each with a `<details>` data-table alternative
-- [ ] Empty/loading/error states
+- [x] Layout: skip link, header with nav (`aria-current`), `main#main`, footer disclaimer, theme toggle
+- [x] Landing: one-line value prop, a "Why 43B(h) matters" explainer with a ₹ example, and CTAs **Try sample data** and **Upload CSV**
+- [x] `KpiCards` (6 cards, `en-IN` ₹ formatting)
+- [x] `InvoiceTable`: sort, status filter, search, pagination, `StatusBadge` (icon + text + colour), and a "Why?" popover citing the law
+- [x] `SettingsForm`: tax rate, bank rate, due-soon days, as-of date (time travel)
+- [x] Charts (lazy via `next/dynamic`): tax-at-risk by supplier, due-per-week, each with a `<details>` data-table alternative
+- [x] Empty/loading/error states
 
 **Exit gate:** full demo of the dashboard on the live URL, keyboard-only walkthrough OK.
 **Commit:** `feat(ui): dashboard with KPIs, invoice table and charts`
@@ -580,17 +580,17 @@ Routes (App Router): `/` landing · `/dashboard` · `/plan` · `/forecast` · `/
 
 ### 10.4 Phase 4 — Innovation Features (55 min)
 
-- [ ] `/plan` Pay-First: budget input → ordered plan table (invoice, supplier, deadline, pay amount, ₹ protected) → comparison card "Smart plan protects ₹X vs ₹Y oldest-first (+Z %)" → export CSV
-- [ ] `/forecast`: opening balance, quick-add inflows → 30/60/90 toggle → line chart + shortfall alert (`role="alert"`) → link "Fix with Pay-First Plan"
-- [ ] `/letters`: Buyer/Supplier toggle, supplier select, tone (Polite / Firm / Legal notice) → letter preview with interest computed → Copy / Print / Download .txt
-- [ ] 43B(h) Audit Report (`/dashboard#report` or `/report`): FY selector, per-supplier disallowance, print stylesheet
-- [ ] (C) `/api/letter` AI polish — only if ahead of schedule
+- [x] `/plan` Pay-First: budget input → ordered plan table (invoice, supplier, deadline, pay amount, ₹ protected) → comparison card "Smart plan protects ₹X vs ₹Y oldest-first (+Z %)" → export CSV
+- [x] `/forecast`: opening balance, quick-add inflows → 30/60/90 toggle → line chart + shortfall alert (`role="alert"`) → link "Fix with Pay-First Plan"
+- [x] `/letters`: Buyer/Supplier toggle, supplier select, tone (Polite / Firm / Legal notice) → letter preview with interest computed → Copy / Print / Download .txt
+- [x] 43B(h) Audit Report (`/dashboard#report` or `/report`): FY selector, per-supplier disallowance, print stylesheet
+- [x] (C) `/api/letter` AI polish — only if ahead of schedule
 
 **⭐ SUBMISSION 1 checklist (~4:25)**
 
-- [ ] CI green, live URL works in incognito, README draft has all the PDF-required headings
-- [ ] Repo < 10 MB (`git count-objects -vH`), only `main`
-- [ ] Submit the GitHub URL and live URL on Hack2skill
+- [x] CI green, live URL works in incognito, README draft has all the PDF-required headings
+- [x] Repo < 10 MB (`git count-objects -vH`), only `main`
+- [x] Submit the GitHub URL and live URL on Hack2skill
 
 **Commit:** `feat: pay-first optimiser, cash forecast, reminder letters and audit report`
 
@@ -600,25 +600,25 @@ Routes (App Router): `/` landing · `/dashboard` · `/plan` · `/forecast` · `/
 
 **Security**
 
-- [ ] `next.config.ts` headers: CSP (`default-src 'self'`; allow styles/inline as Next requires), HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, `frame-ancestors 'none'`
-- [ ] `npm audit --omit=dev` clean. `poweredByHeader: false`.
-- [ ] `SECURITY.md` (reporting, data-privacy model, threat list)
+- [x] `next.config.ts` headers: CSP (`default-src 'self'`; allow styles/inline as Next requires), HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, `frame-ancestors 'none'`
+- [x] `npm audit --omit=dev` clean. `poweredByHeader: false`.
+- [x] `SECURITY.md` (reporting, data-privacy model, threat list)
 
 **Accessibility**
 
-- [ ] Playwright + axe on every route, expecting 0 violations
-- [ ] Focus management on route change, `aria-live` for import results, reduced motion, contrast check
+- [x] Playwright + axe on every route, expecting 0 violations
+- [x] Focus management on route change, `aria-live` for import results, reduced motion, contrast check
 
 **Testing**
 
-- [ ] E2E happy path: sample → dashboard → plan → letter
-- [ ] E2E: bad CSV → errors visible
-- [ ] Add e2e to CI (`npx playwright install --with-deps chromium`)
+- [x] E2E happy path: sample → dashboard → plan → letter
+- [x] E2E: bad CSV → errors visible
+- [x] Add e2e to CI (`npx playwright install --with-deps chromium`)
 
 **Efficiency**
 
-- [ ] Lighthouse on the live URL (mobile): Perf ≥ 90, A11y ≥ 95, BP ≥ 95, SEO ≥ 90 → fix the top issues
-- [ ] Error boundary (`error.tsx`), `not-found.tsx`, metadata/OG tags
+- [x] Lighthouse on the live URL (mobile): Perf ≥ 90, A11y ≥ 95, BP ≥ 95, SEO ≥ 90 → fix the top issues
+- [x] Error boundary (`error.tsx`), `not-found.tsx`, metadata/OG tags
 
 **Commit:** `chore(security|a11y|test): hardening and e2e coverage`
 
@@ -626,10 +626,10 @@ Routes (App Router): `/` landing · `/dashboard` · `/plan` · `/forecast` · `/
 
 ### 10.6 Phase 6 — Documentation & Final Submission (30 min)
 
-- [ ] **README.md** sections: Badges (CI, coverage, license) · Live demo link · Problem · Chosen vertical · Solution · Key features · How it works (legal logic table) · Architecture (Mermaid) · Tech stack · Approach & design decisions · Assumptions (A1–A9) · Security · Accessibility · Testing (how to run + coverage) · Performance · Setup locally · Project structure · Limitations & roadmap · Disclaimer · License
-- [ ] 3–4 screenshots as WebP (< 200 KB each) in `docs/screenshots/`
-- [ ] Final checks: `git branch -a` shows only main · `git count-objects -vH` < 10 MB · no `.env` committed · live URL in incognito · CI green
-- [ ] **Submit attempt 2** on Hack2skill
+- [x] **README.md** sections: Badges (CI, coverage, license) · Live demo link · Problem · Chosen vertical · Solution · Key features · How it works (legal logic table) · Architecture (Mermaid) · Tech stack · Approach & design decisions · Assumptions (A1–A9) · Security · Accessibility · Testing (how to run + coverage) · Performance · Setup locally · Project structure · Limitations & roadmap · Disclaimer · License
+- [x] 3–4 screenshots as WebP (< 200 KB each) in `docs/screenshots/`
+- [x] Final checks: `git branch -a` shows only main · `git count-objects -vH` < 10 MB · no `.env` committed · live URL in incognito · CI green
+- [x] **Submit attempt 2** on Hack2skill
 
 **Commit:** `docs: complete README, security policy and screenshots`
 
