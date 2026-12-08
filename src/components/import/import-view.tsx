@@ -1,0 +1,112 @@
+"use client";
+
+import { Download, FlaskConical, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { useStore } from "@/components/store-provider";
+import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "@/components/ui/styles";
+import { invoicesToCsv } from "@/lib/services/csv";
+import { downloadText } from "@/lib/services/download";
+import { FileImport } from "./file-import";
+import { InvoiceForm } from "./invoice-form";
+
+export function ImportView() {
+  const { data, ready, dispatch, loadSample, clearAll } = useStore();
+  const [notice, setNotice] = useState("");
+  const count = data.invoices.length;
+
+  return (
+    <div className="flex flex-col gap-10">
+      <div role="status" aria-live="polite" className="sr-only">
+        {notice}
+      </div>
+
+      <section
+        aria-labelledby="quick-start"
+        className="rounded-xl border border-zinc-200 p-6 dark:border-zinc-800"
+      >
+        <h2 id="quick-start" className="text-xl font-semibold">
+          Quick start
+        </h2>
+        <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
+          {ready
+            ? `You have ${count} invoice${count === 1 ? "" : "s"} loaded.`
+            : "Loading your saved data…"}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button
+            type="button"
+            className={PRIMARY_BUTTON}
+            onClick={() => {
+              loadSample();
+              setNotice("Sample data loaded.");
+            }}
+          >
+            <FlaskConical aria-hidden="true" className="h-4 w-4" />
+            Load sample data
+          </button>
+          <a href="/template.csv" download className={SECONDARY_BUTTON}>
+            <Download aria-hidden="true" className="h-4 w-4" />
+            Download CSV template
+          </a>
+          {count > 0 && (
+            <>
+              <button
+                type="button"
+                className={SECONDARY_BUTTON}
+                onClick={() =>
+                  downloadText("invoices.csv", invoicesToCsv(data.invoices), "text/csv")
+                }
+              >
+                <Download aria-hidden="true" className="h-4 w-4" />
+                Export invoices
+              </button>
+              <button
+                type="button"
+                className={SECONDARY_BUTTON}
+                onClick={() => {
+                  clearAll();
+                  setNotice("All data cleared from this browser.");
+                }}
+              >
+                <Trash2 aria-hidden="true" className="h-4 w-4" />
+                Clear all data
+              </button>
+              <Link href="/dashboard" className={PRIMARY_BUTTON}>
+                Open dashboard →
+              </Link>
+            </>
+          )}
+        </div>
+      </section>
+
+      <section aria-labelledby="upload" className="flex flex-col gap-4">
+        <h2 id="upload" className="text-xl font-semibold">
+          Upload invoices (CSV)
+        </h2>
+        <p className="text-sm text-zinc-700 dark:text-zinc-300">
+          Exports from Tally, Zoho Books or Excel work — common column names such as “Bill No”,
+          “Party Name” and “Bill Date” are recognised. Dates may be dd/mm/yyyy.
+        </p>
+        <FileImport
+          onImport={(invoices, mode) => {
+            dispatch({ type: "importInvoices", invoices, mode });
+            setNotice(`${invoices.length} invoices imported.`);
+          }}
+        />
+      </section>
+
+      <section aria-labelledby="manual" className="flex flex-col gap-4">
+        <h2 id="manual" className="text-xl font-semibold">
+          Add an invoice manually
+        </h2>
+        <InvoiceForm
+          onSubmit={(invoice) => {
+            dispatch({ type: "upsertInvoice", invoice });
+            setNotice(`Invoice ${invoice.invoiceNo} added.`);
+          }}
+        />
+      </section>
+    </div>
+  );
+}
