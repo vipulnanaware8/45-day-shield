@@ -146,6 +146,8 @@ See [SECURITY.md](SECURITY.md). In short:
 
 ## Accessibility
 
+- Windows High Contrast (forced colours) support keeps focus outlines, borders and chart bars visible.
+
 Built to WCAG 2.2 AA:
 
 - **axe-core finds 0 violations** on every route, empty and with data, including dark mode at 360px, checked in CI.

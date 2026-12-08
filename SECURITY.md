@@ -38,3 +38,7 @@ Only the latest deployment at https://msme-45-day-shield.web.app is supported.
 ## Dependency monitoring
 
 CI runs `npm audit --omit=dev --audit-level=high` on every push and a weekly scheduled audit (`.github/workflows/dependency-audit.yml`) without opening branches.
+
+## Why `style-src` keeps `'unsafe-inline'`
+
+React renders `style` attributes for charts and progress bars. Inline styles cannot execute code, and every page still blocks inline scripts, so this does not open an XSS path.
