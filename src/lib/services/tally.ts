@@ -16,6 +16,15 @@ export function isTallyXml(fileName: string): boolean {
   return /\.xml$/i.test(fileName);
 }
 
+/**
+ * True for a voucher type that records a supplier's bill: Tally's "Purchase" type and custom
+ * types derived from it, such as "Purchase - GST". A "Purchase Order" is only a commitment
+ * to buy, not a bill, so it has no MSMED deadline and must not be imported as one.
+ */
+export function isPurchaseBill(voucherType: string): boolean {
+  return /purchase/i.test(voucherType) && !/\borders?\b/i.test(voucherType);
+}
+
 function text(parent: Element, tag: string): string {
   return parent.getElementsByTagName(tag)[0]?.textContent?.trim() ?? "";
 }
@@ -43,7 +52,7 @@ export function tallyXmlToCsv(xml: string): string {
     throw new TallyImportError("This is not a valid XML file.");
   }
   const vouchers = [...doc.getElementsByTagName("VOUCHER")].filter((v) =>
-    /purchase/i.test(v.getAttribute("VCHTYPE") ?? text(v, "VOUCHERTYPENAME")),
+    isPurchaseBill(v.getAttribute("VCHTYPE") ?? text(v, "VOUCHERTYPENAME")),
   );
   if (vouchers.length === 0) {
     throw new TallyImportError(

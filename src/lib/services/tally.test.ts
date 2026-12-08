@@ -1,5 +1,5 @@
 import { parseInvoiceCsv } from "./csv";
-import { TallyImportError, isTallyXml, tallyXmlToCsv } from "./tally";
+import { TallyImportError, isPurchaseBill, isTallyXml, tallyXmlToCsv } from "./tally";
 
 const voucher = (type: string, no: string, party: string, date: string, amount: string) => `
   <TALLYMESSAGE><VOUCHER VCHTYPE="${type}">
@@ -26,6 +26,33 @@ describe("tallyXmlToCsv", () => {
       invoiceDate: "2025-05-01",
       amount: 118000,
     });
+  });
+
+  it("skips purchase orders, which are not bills, but keeps custom purchase types", () => {
+    const xml = envelope(
+      voucher("Purchase Order", "PO-7", "Pune Gears", "20250501", "500000.00") +
+        voucher("Purchase - GST", "P-9", "Deccan Castings", "20250503", "25000.00"),
+    );
+    const result = parseInvoiceCsv(tallyXmlToCsv(xml));
+    expect(result.invoices.map((i) => i.invoiceNo)).toEqual(["P-9"]);
+  });
+
+  it("rejects a file that has only purchase orders", () => {
+    const xml = envelope(voucher("Purchase Order", "PO-1", "C", "20250501", "1"));
+    expect(() => tallyXmlToCsv(xml)).toThrow(/No purchase/);
+  });
+
+  it.each([
+    ["Purchase", true],
+    ["purchase", true],
+    ["Purchase - GST", true],
+    ["Local Purchase", true],
+    ["Purchase Order", false],
+    ["Purchase Orders", false],
+    ["Sales", false],
+    ["Receipt Note", false],
+  ])("classifies the voucher type %j as a bill: %s", (type, expected) => {
+    expect(isPurchaseBill(type)).toBe(expected);
   });
 
   it("neutralises formula injection in party names", () => {

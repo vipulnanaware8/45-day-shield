@@ -64,6 +64,10 @@ The same cash protects about **₹1.1 lakh more**, because the optimiser pays in
 - **MSE suppliers:** get paid on time, and can send letters that cite the law (MSMED Act Sec 15, 16, 18).
 - **Chartered accountants:** get a per-supplier, per-year statement for Form 3CD clause 22.
 
+**MSE suppliers can use it too:** import receivables with the customer as the party, and the Letters page drafts polite, firm or legal reminders citing MSMED Act Sections 15, 16 and 18.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for layers, data flow and design decisions.
+
 ## Google services
 
 | Service                                       | Use                                                                                                                                                        | Data sent                                      |
@@ -153,7 +157,7 @@ Built to WCAG 2.2 AA:
 
 | Suite                                         | Count                                                                                                                            | Command                        |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| Unit and component (Vitest)                   | 370 tests, **97.7% lines / 93.5% branches** on `src/lib` and `src/components`                                                    | `npm run test:coverage`        |
+| Unit and component (Vitest)                   | 380 tests, **97.7% lines / 93.5% branches** on `src/lib` and `src/components`                                                    | `npm run test:coverage`        |
 | End-to-end + accessibility (Playwright + axe) | 37 tests on desktop Chrome, Firefox and mobile (Pixel 7), including CSP enforcement, 360px dark mode and a live-site smoke suite | `npm run build && npm run e2e` |
 | Everything (format, lint, types, unit)        | —                                                                                                                                | `npm run check`                |
 
