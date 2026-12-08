@@ -3,9 +3,11 @@
 import { Download, Printer, TrendingUp } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { useStore } from "@/components/store-provider";
+import { TableScroll } from "@/components/ui/table-scroll";
 import { EmptyState, LoadingState } from "@/components/ui/page-states";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { INPUT_CLASS, SECONDARY_BUTTON } from "@/components/ui/styles";
+import { INTEREST_RATE_MULTIPLIER } from "@/lib/domain/constants";
 import { formatDate } from "@/lib/domain/dates";
 import { formatInr, formatPercent, parseRupees } from "@/lib/domain/money";
 import { type PaymentPlan, oldestFirstPlan, planPayments } from "@/lib/domain/optimizer";
@@ -183,7 +185,7 @@ export function PlanView() {
                 </button>
               </div>
             </div>
-            <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+            <TableScroll label="Payment plan table">
               <table className="w-full min-w-[860px] text-left text-sm">
                 <caption className="sr-only">
                   Pay-First Plan: invoices to pay in priority order with the amount to pay now
@@ -265,7 +267,7 @@ export function PlanView() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
             {plans.smart.unallocated > 0 && plans.smart.lines.length > 0 && (
               <p className="text-sm text-zinc-700 dark:text-zinc-300">
                 {formatInr(plans.smart.unallocated)} of your budget is not needed for MSE compliance
@@ -279,15 +281,16 @@ export function PlanView() {
             <div className="mt-3 flex flex-col gap-2 text-zinc-700 dark:text-zinc-300">
               <p>
                 Each rupee paid to an invoice earns a benefit: the tax deduction it protects under
-                Section 43B(h) (your tax rate, if the deadline falls within the horizon and the
-                deduction is not already lost) plus the Section 16 interest it stops accruing (
-                {formatPercent(3 * settings.bankRate, 2)} a year, compounded monthly).
+                the late-payment disallowance (your tax rate, if the deadline falls within the
+                horizon and the deduction is not already lost) plus the Section 16 interest it stops
+                accruing ({formatPercent(INTEREST_RATE_MULTIPLIER * settings.bankRate, 2)} a year,
+                compounded monthly).
               </p>
               <p>
                 Because benefits are linear and partial payments are allowed, this is a fractional
                 knapsack problem: paying invoices in order of benefit per rupee is provably optimal.
-                Medium enterprises, traders and unregistered suppliers carry no 43B(h) benefit and
-                are left for your normal payment run.
+                Medium enterprises, traders and unregistered suppliers carry no tax benefit and are
+                left for your normal payment run.
               </p>
             </div>
           </details>

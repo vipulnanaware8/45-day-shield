@@ -19,7 +19,8 @@ const eslintConfig = defineConfig([
       "jsx-a11y/interactive-supports-focus": "error",
       "jsx-a11y/label-has-associated-control": ["error", { assert: "either" }],
       "jsx-a11y/no-autofocus": "error",
-      "jsx-a11y/no-noninteractive-tabindex": "error",
+      // A scrollable region must be focusable so it can be scrolled by keyboard.
+      "jsx-a11y/no-noninteractive-tabindex": ["error", { tags: [], roles: ["region"] }],
       "jsx-a11y/no-redundant-roles": "error",
       "jsx-a11y/no-static-element-interactions": "error",
       "jsx-a11y/role-has-required-aria-props": "error",

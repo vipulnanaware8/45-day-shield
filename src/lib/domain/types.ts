@@ -31,7 +31,7 @@ export interface Invoice {
 export interface Settings {
   /** Effective marginal tax rate as a fraction, e.g. 0.25168. */
   taxRate: number;
-  /** RBI bank rate as a fraction, e.g. 0.055. */
+  /** RBI bank rate as a fraction, e.g. 0.0625. */
   bankRate: number;
   dueSoonDays: number;
   /** The date the analysis is run "as of". */

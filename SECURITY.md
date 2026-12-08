@@ -6,11 +6,12 @@ Please report security issues privately through **GitHub → Security → Report
 
 ## Data-privacy model
 
-45-Day Shield has **no backend**. All parsing, legal calculations, plans and letters run in the browser.
+45-Day Shield has **no app server**. All parsing, legal calculations, plans and letters run in the browser.
 
-- Invoice data never leaves the device. It is stored only in `localStorage` under the key `45-day-shield:v1`, and the user can delete it at any time (Settings → Clear all data).
-- No analytics, cookies, trackers, third-party scripts or remote fonts (fonts are self-hosted at build time).
-- The Content Security Policy sets `connect-src 'self'`, so the page cannot send data to any other origin.
+- Invoice data is stored only in `localStorage` under the key `45-day-shield:v1`, and the user can delete it at any time (Import → Clear all data).
+- No analytics or trackers, and fonts are self-hosted at build time.
+- Data goes to Google only on an explicit action: opening a Google Calendar link (that deadline), or pressing **Translate letter** (that letter's text, protected by App Check with reCAPTCHA Enterprise, which may set its own cookies).
+- The Content Security Policy limits `connect-src` to this site and the Firebase AI Logic, App Check and reCAPTCHA endpoints.
 
 ## Controls
 
@@ -21,12 +22,14 @@ Please report security issues privately through **GitHub → Security → Report
 | CSV/formula injection in exported files  | Cells starting with `= + - @` or tab/CR are prefixed with `'` (`sanitize.ts`)                                           |
 | Tampered or outdated `localStorage`      | Versioned, schema-validated load; invalid data is discarded, not trusted                                                |
 | XSS                                      | React escaping, no `dangerouslySetInnerHTML`, strict CSP (`object-src 'none'`, `base-uri 'self'`, `form-action 'self'`) |
+| AI quota abuse                           | Firebase App Check is required before the translation feature is shown                                                  |
+| AI mistakes or prompt injection          | Letter is passed as data; output is shown as text and rejected if any figure changed                                    |
 | Clickjacking                             | `frame-ancestors 'none'` and `X-Frame-Options: DENY`                                                                    |
 | Downgrade / MIME sniffing                | HSTS (preload), `X-Content-Type-Options: nosniff`, `upgrade-insecure-requests`                                          |
 | Unneeded browser features                | `Permissions-Policy` disables camera, microphone, geolocation, payment and more                                         |
 | Vulnerable dependencies                  | `npm audit --omit=dev` checked before each release; lint, type-check, tests and e2e run in CI                           |
 
-Headers are set in [`firebase.json`](firebase.json). `script-src 'unsafe-inline'` is required by Next.js static-export hydration scripts; a nonce-based CSP needs a server and is out of scope for a static deployment.
+Headers are set in [`firebase.json`](firebase.json). The header policy must allow `'unsafe-inline'` because Next.js hydration scripts differ per page, so the build ([`scripts/harden-csp.mjs`](scripts/harden-csp.mjs)) adds a second, per-page policy listing the SHA-256 of each inline script. Browsers enforce both, so an injected inline script is blocked (covered by an end-to-end test).
 
 ## Supported versions
 

@@ -37,9 +37,10 @@ export function checkCoverage(invoice: Invoice): CoverageResult {
 /** Human-readable explanation for each coverage reason. */
 export const COVERAGE_EXPLANATION: Record<CoverageReason, string> = {
   COVERED:
-    "Supplier is a registered Micro/Small manufacturer or service provider — 43B(h) applies.",
-  NOT_MSME: "Supplier is not an MSME, so 43B(h) does not apply.",
-  MEDIUM_ENTERPRISE: "Medium enterprises are outside 43B(h); only Micro and Small are covered.",
+    "Supplier is a registered Micro/Small manufacturer or service provider — the late-payment disallowance applies.",
+  NOT_MSME: "Supplier is not an MSME, so the late-payment disallowance does not apply.",
+  MEDIUM_ENTERPRISE:
+    "Medium enterprises are outside the disallowance; only Micro and Small are covered.",
   TRADER: "Traders are excluded from the MSMED Act's delayed-payment protection.",
   INVALID_UDYAM: "No valid Udyam registration number (format UDYAM-XX-00-0000000).",
   REGISTERED_AFTER_INVOICE: "Supplier registered on Udyam after the invoice date.",

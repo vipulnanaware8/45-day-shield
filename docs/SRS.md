@@ -20,7 +20,7 @@ This SRS defines the functional and non-functional requirements of **45-Day Shie
 
 ### 1.2 Problem statement
 
-India has 6+ crore MSMEs, and delayed payments are their #1 working-capital problem. The Government of India estimates that well over ₹10 lakh crore is stuck in delayed payments. To fix this, the Finance Act 2023 inserted **clause (h) in Section 43B**, effective FY 2023-24 (AY 2024-25):
+India has 6+ crore MSMEs, and delayed payments are their #1 working-capital problem. The Government of India estimates that well over ₹10 lakh crore is stuck in delayed payments. To fix this, the Finance Act 2023 inserted **clause (h) in Section 43B**, effective FY 2023-24 (AY 2024-25). For expenses from 1 April 2026 the same rule is **Section 37(2)(g) of the Income-tax Act, 2025**:
 
 > If a buyer does not pay a **registered Micro or Small enterprise** within the time limit in **Section 15 of the MSMED Act**, the buyer **cannot deduct that expense** in the year it was incurred. The deduction is allowed only in the year the payment is actually made.
 
@@ -73,6 +73,7 @@ Delayed payment also attracts **compound interest with monthly rests at 3× the 
 ### 1.6 References
 
 - Income-tax Act 1961, Section 43B(h) (inserted by Finance Act 2023)
+- Income-tax Act 2025, Section 37(2)(g) (applies from 1 April 2026)
 - MSMED Act 2006, Sections 2(b), 15, 16, 17, 22, 23
 - Form 3CD Clause 22 (tax audit reporting of MSE dues)
 - Udyam Registration notification S.O. 2119(E), 26 June 2020
@@ -84,7 +85,7 @@ Delayed payment also attracts **compound interest with monthly rests at 3× the 
 
 ### 2.1 Product perspective
 
-A standalone, privacy-first web app. All financial computation runs **client-side**, so invoice data never leaves the user's browser. This removes the biggest adoption barrier for finance teams (data confidentiality) and eliminates server-side data-breach risk.
+A standalone, privacy-first web app. All financial computation runs **client-side**, so invoice data stays in the user's browser unless an opt-in Google feature is used. This removes the biggest adoption barrier for finance teams (data confidentiality) and eliminates server-side data-breach risk.
 
 ### 2.2 User classes & personas
 
@@ -117,7 +118,7 @@ A standalone, privacy-first web app. All financial computation runs **client-sid
 | A4  | Medium enterprises and unregistered suppliers are **not covered**. Registration must exist on/before the invoice date.                                                                                                                                                                                                    |
 | A5  | An invoice paid after its deadline but **within the same FY** is still deductible in that FY (actual-payment basis). An invoice unpaid at FY-end whose deadline has passed is **disallowed** for that FY. An invoice unpaid at FY-end but **still within** its deadline remains deductible if it is paid by the deadline. |
 | A6  | Partial payments reduce exposure proportionally.                                                                                                                                                                                                                                                                          |
-| A7  | Bank rate default = **5.50 %** (configurable; verify the current RBI rate before production use). Interest = 3 × bank rate p.a., compounded monthly.                                                                                                                                                                      |
+| A7  | Bank rate default = **6.25 %** (RBI rate of 4 December 2026; configurable). Interest = 3 × bank rate p.a., compounded monthly.                                                                                                                                                                                            |
 | A8  | Effective tax rate default = **25.168 %** (configurable: 31.2 % for firms/LLPs, slab rates for proprietors).                                                                                                                                                                                                              |
 | A9  | The output is decision support, **not legal or tax advice**. A disclaimer is shown in the UI.                                                                                                                                                                                                                             |
 
@@ -189,14 +190,15 @@ Priority: **M** = Must (core for Submission 1), **S** = Should (Submission 2), *
 | FR-6.1 | Toggle between Buyer and Supplier view. Supplier view shows receivables with interest owed.                                                                        | S        |
 | FR-6.2 | Generate a reminder letter (polite → firm → legal-notice tone) citing MSMED Sec 15/16 and IT Act 43B(h), with the computed interest and MSME Samadhaan escalation. | M        |
 | FR-6.3 | Copy to clipboard / print / download as `.txt`.                                                                                                                    | M        |
-| FR-6.4 | Optional AI polish via a server route (API key server-side only, rate-limited). The feature degrades gracefully if no key is set.                                  | C        |
+| FR-6.4 | Optional translation of a letter with Gemini (Firebase AI Logic + App Check). Hidden if not configured; rejected if any figure changes.                            | C        |
 
 ### FR-7 Reports
 
-| ID     | Requirement                                                                                         | Priority |
-| ------ | --------------------------------------------------------------------------------------------------- | -------- |
-| FR-7.1 | 43B(h) Audit Report: per-supplier list of disallowed amounts for the FY (Form 3CD Clause 22 style). | S        |
-| FR-7.2 | Export CSV (injection-safe) and a print-optimised view.                                             | S        |
+| ID     | Requirement                                                                                 | Priority |
+| ------ | ------------------------------------------------------------------------------------------- | -------- |
+| FR-7.1 | 43B(h) Audit Report: per-supplier list of disallowed amounts for the FY, for the tax audit. | S        |
+| FR-7.3 | Add deadlines to Google Calendar (per invoice, or all as `.ics`).                           | S        |
+| FR-7.2 | Export CSV (injection-safe) and a print-optimised view.                                     | S        |
 
 ### FR-8 Settings
 
@@ -221,16 +223,16 @@ Priority: **M** = Must (core for Submission 1), **S** = Should (Submission 2), *
 
 ### 4.2 Security
 
-| ID     | Requirement                                                                                                                                 |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| NFR-S1 | All inputs validated with Zod (file, rows, forms, settings).                                                                                |
-| NFR-S2 | CSV-injection sanitisation on import and export.                                                                                            |
-| NFR-S3 | No `dangerouslySetInnerHTML`; React escaping only.                                                                                          |
-| NFR-S4 | Security headers in `next.config`: CSP, X-Content-Type-Options, Referrer-Policy, X-Frame-Options/frame-ancestors, Permissions-Policy, HSTS. |
-| NFR-S5 | No secrets in the repo: `.env*` is git-ignored and `.env.example` is provided. Any AI key is used server-side only.                         |
-| NFR-S6 | File size/type and row limits (DoS guard).                                                                                                  |
-| NFR-S7 | `npm audit` with no high/critical vulnerabilities. Dependabot config. `SECURITY.md`.                                                        |
-| NFR-S8 | Privacy: data is processed and stored only in the browser, with a one-click wipe.                                                           |
+| ID     | Requirement                                                                                                                                          |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NFR-S1 | All inputs validated with Zod (file, rows, forms, settings).                                                                                         |
+| NFR-S2 | CSV-injection sanitisation on import and export.                                                                                                     |
+| NFR-S3 | No `dangerouslySetInnerHTML`; React escaping only.                                                                                                   |
+| NFR-S4 | Security headers in `firebase.json`: CSP, X-Content-Type-Options, Referrer-Policy, X-Frame-Options/frame-ancestors, Permissions-Policy, HSTS.        |
+| NFR-S5 | No secrets in the repo: `.env*` is git-ignored and `.env.example` is provided. Firebase web identifiers are public; App Check protects the AI quota. |
+| NFR-S6 | File size/type and row limits (DoS guard).                                                                                                           |
+| NFR-S7 | `npm audit` with no high/critical vulnerabilities. Dependabot config. `SECURITY.md`.                                                                 |
+| NFR-S8 | Privacy: data is processed and stored only in the browser, with a one-click wipe.                                                                    |
 
 ### 4.3 Efficiency / performance
 
@@ -274,7 +276,7 @@ Priority: **M** = Must (core for Submission 1), **S** = Should (Submission 2), *
 ### 4.7 Documentation
 
 - README: problem, vertical, solution, approach, architecture diagram, tech stack, assumptions, setup, tests, screenshots, live link, limitations, roadmap.
-- `docs/SRS.md` (this document), `docs/PHASE_PLAN.md`, `SECURITY.md`, `LICENSE` (MIT), and `.env.example`.
+- `docs/SRS.md` (this document), `SECURITY.md`, `LICENSE` (MIT), and `.env.example`.
 
 ---
 
@@ -411,7 +413,7 @@ flowchart TD
 
 - **UI:** responsive, keyboard-first, ₹ in Indian grouping, dates in `dd MMM yyyy`.
 - **File:** CSV (UTF-8, comma-separated, header row). A template is downloadable.
-- **API (optional):** `POST /api/letter` takes `{ tone, supplier, invoices[] }` and returns `{ text }`. It is validated with Zod and rate-limited, and returns 503 if no key is configured.
+- **External services (opt-in):** Google Calendar event links and Gemini through Firebase AI Logic.
 
 ## 8. Acceptance Criteria (demo script)
 
@@ -431,7 +433,7 @@ flowchart TD
 | Legal interpretation disputes      | Assumptions are documented (A1–A9), with a disclaimer and configurable parameters.   |
 | 6-hour time box                    | Strict MoSCoW priorities. Submission 1 is taken after the Must items.                |
 | Deployment failure at the deadline | Deploy in Phase 0 and auto-deploy on every push.                                     |
-| Repo > 10 MB                       | No binaries. Screenshots are compressed to WebP < 200 KB. `node_modules` is ignored. |
+| Repo > 10 MB                       | No binaries. Screenshots are compressed to JPEG < 200 KB. `node_modules` is ignored. |
 | Accidental second branch           | Work directly on `main`. Never run `git checkout -b`.                                |
 
 ---
@@ -584,7 +586,7 @@ Routes (App Router): `/` landing · `/dashboard` · `/plan` · `/forecast` · `/
 - [x] `/forecast`: opening balance, quick-add inflows → 30/60/90 toggle → line chart + shortfall alert (`role="alert"`) → link "Fix with Pay-First Plan"
 - [x] `/letters`: Buyer/Supplier toggle, supplier select, tone (Polite / Firm / Legal notice) → letter preview with interest computed → Copy / Print / Download .txt
 - [x] 43B(h) Audit Report (`/dashboard#report` or `/report`): FY selector, per-supplier disallowance, print stylesheet
-- [x] (C) `/api/letter` AI polish — only if ahead of schedule
+- [x] (C) Gemini letter translation through Firebase AI Logic
 
 **⭐ SUBMISSION 1 checklist (~4:25)**
 
@@ -600,7 +602,7 @@ Routes (App Router): `/` landing · `/dashboard` · `/plan` · `/forecast` · `/
 
 **Security**
 
-- [x] `next.config.ts` headers: CSP (`default-src 'self'`; allow styles/inline as Next requires), HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, `frame-ancestors 'none'`
+- [x] `firebase.json` headers: CSP (`default-src 'self'`; allow styles/inline as Next requires), HSTS, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, `frame-ancestors 'none'`
 - [x] `npm audit --omit=dev` clean. `poweredByHeader: false`.
 - [x] `SECURITY.md` (reporting, data-privacy model, threat list)
 
@@ -627,7 +629,7 @@ Routes (App Router): `/` landing · `/dashboard` · `/plan` · `/forecast` · `/
 ### 10.6 Phase 6 — Documentation & Final Submission (30 min)
 
 - [x] **README.md** sections: Badges (CI, coverage, license) · Live demo link · Problem · Chosen vertical · Solution · Key features · How it works (legal logic table) · Architecture (Mermaid) · Tech stack · Approach & design decisions · Assumptions (A1–A9) · Security · Accessibility · Testing (how to run + coverage) · Performance · Setup locally · Project structure · Limitations & roadmap · Disclaimer · License
-- [x] 3–4 screenshots as WebP (< 200 KB each) in `docs/screenshots/`
+- [x] 3–4 screenshots as JPEG (< 200 KB each) in `docs/screenshots/`
 - [x] Final checks: `git branch -a` shows only main · `git count-objects -vH` < 10 MB · no `.env` committed · live URL in incognito · CI green
 - [x] **Submit attempt 2** on Hack2skill
 
@@ -641,10 +643,10 @@ Routes (App Router): `/` landing · `/dashboard` · `/plan` · `/forecast` · `/
 45-day-shield/
 ├─ .github/workflows/ci.yml
 ├─ .github/dependabot.yml
-├─ docs/ SRS.md · PHASE_PLAN.md · screenshots/
+├─ docs/ SRS.md · screenshots/
 ├─ public/ template.csv
 ├─ src/
-│  ├─ app/ (layout, page, dashboard, plan, forecast, letters, settings, api/letter)
+│  ├─ app/ (layout, page, dashboard, plan, forecast, letters, settings, import, report)
 │  ├─ components/ (ui, dashboard, import, plan, letters, a11y)
 │  ├─ lib/
 │  │  ├─ domain/   ← pure logic + *.test.ts
@@ -661,5 +663,5 @@ Routes (App Router): `/` landing · `/dashboard` · `/plan` · `/forecast` · `/
 2. **₹-quantified impact** on every screen: tax at risk and interest, not just "insights".
 3. **A provably optimal Pay-First optimiser**, shown against a baseline. That is clear innovation.
 4. **Two-sided:** it serves both the buyer (compliance) and the MSE supplier (recovery).
-5. **Privacy-first:** financial data never leaves the browser.
+5. **Privacy-first:** financial data stays in the browser unless the user opts in to a Google feature.
 6. **Engineering rigour that is visible in the repo:** CI badge, 90 %+ coverage, axe 0 violations, CSP headers, SECURITY.md.

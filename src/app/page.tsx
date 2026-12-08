@@ -11,6 +11,17 @@ import {
 import Link from "next/link";
 import { SECONDARY_BUTTON } from "@/components/ui/styles";
 import { TrySampleButton } from "@/components/ui/try-sample-button";
+import { DEFAULT_BANK_RATE } from "@/lib/domain/constants";
+import { section16Interest } from "@/lib/domain/interest";
+import { formatInr } from "@/lib/domain/money";
+
+/** ₹10 lakh paid 15 days after a 45-day deadline, at the current default bank rate. */
+const EXAMPLE_INTEREST = section16Interest(
+  1_000_000,
+  "2027-03-16",
+  "2027-03-31",
+  DEFAULT_BANK_RATE,
+);
 
 const FEATURES = [
   {
@@ -21,7 +32,7 @@ const FEATURES = [
   {
     icon: IndianRupee,
     title: "Tax at risk in rupees",
-    body: "See exactly how much deduction each late invoice puts at risk under Section 43B(h), and what is already lost.",
+    body: "See exactly how much deduction each late invoice puts at risk when a payment is late, and what is already lost.",
   },
   {
     icon: ListOrdered,
@@ -41,7 +52,7 @@ const FEATURES = [
   {
     icon: Lock,
     title: "Private by design",
-    body: "Your invoices never leave your browser. No account, no server, no upload.",
+    body: "Your invoices stay in your browser. No account, no server. Google features are opt-in.",
   },
 ] as const;
 
@@ -50,7 +61,7 @@ export default function Home() {
     <main id="main" className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <section aria-labelledby="hero" className="max-w-3xl">
         <p className="text-sm font-semibold tracking-wide text-emerald-800 uppercase dark:text-emerald-400">
-          Section 43B(h) · MSMED Act Sec 15–16
+          Section 43B(h), now 37(2)(g) · MSMED Act Sec 15–16
         </p>
         <h1 id="hero" className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
           Never lose a tax deduction on a late MSME payment.
@@ -83,7 +94,7 @@ export default function Home() {
             <dd className="text-2xl font-semibold tabular-nums">₹10,00,000</dd>
           </div>
           <div>
-            <dt className="text-zinc-700 dark:text-zinc-300">Paid on day 60, after 31 March</dt>
+            <dt className="text-zinc-700 dark:text-zinc-300">Paid 15 days late, after 31 March</dt>
             <dd className="text-2xl font-semibold">Deduction lost this year</dd>
           </div>
           <div>
@@ -94,7 +105,7 @@ export default function Home() {
             <dt className="text-zinc-700 dark:text-zinc-300">
               Plus Sec 16 interest (never deductible)
             </dt>
-            <dd className="text-2xl font-semibold tabular-nums">≈ ₹7,000</dd>
+            <dd className="text-2xl font-semibold tabular-nums">≈ {formatInr(EXAMPLE_INTEREST)}</dd>
           </div>
         </dl>
       </section>

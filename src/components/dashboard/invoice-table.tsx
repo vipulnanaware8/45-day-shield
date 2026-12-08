@@ -1,14 +1,18 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
-import { useId, useMemo, useState } from "react";
+import { ArrowDown, ArrowUp, ArrowUpDown, CalendarDays, Undo2 } from "lucide-react";
+import { useDeferredValue, useId, useMemo, useState } from "react";
+import { useStore } from "@/components/store-provider";
+import { TableScroll } from "@/components/ui/table-scroll";
 import { StatusBadge, STATUS_META } from "@/components/ui/status-badge";
 import { INPUT_CLASS, SECONDARY_BUTTON } from "@/components/ui/styles";
 import { explainStatus } from "@/lib/domain/assess";
 import { COVERAGE_EXPLANATION } from "@/lib/domain/coverage";
 import { formatDate } from "@/lib/domain/dates";
 import { formatInr } from "@/lib/domain/money";
-import type { Assessment, Status } from "@/lib/domain/types";
+import type { Assessment, Invoice, Status } from "@/lib/domain/types";
+import { deadlinesToIcs, upcomingDeadlines } from "@/lib/services/calendar";
+import { downloadText } from "@/lib/services/download";
 import {
   DEFAULT_QUERY,
   type SortKey,
@@ -18,6 +22,7 @@ import {
   queryAssessments,
   taxAtStake,
 } from "@/lib/services/table";
+import { InvoiceActions } from "./invoice-actions";
 
 const PAGE_SIZE = 20;
 
@@ -51,8 +56,15 @@ export function InvoiceTable({ assessments }: { assessments: readonly Assessment
   const statusId = useId();
   const [query, setQuery] = useState<TableQuery>(DEFAULT_QUERY);
   const [page, setPage] = useState(1);
+  const [undo, setUndo] = useState<{ invoice: Invoice; message: string } | null>(null);
+  const { data, dispatch } = useStore();
+  // Typing stays responsive while a large table re-filters.
+  const deferredQuery = useDeferredValue(query);
 
-  const filtered = useMemo(() => queryAssessments(assessments, query), [assessments, query]);
+  const filtered = useMemo(
+    () => queryAssessments(assessments, deferredQuery),
+    [assessments, deferredQuery],
+  );
   const { rows, page: current, pageCount } = paginate(filtered, page, PAGE_SIZE);
 
   const update = (patch: Partial<TableQuery>) => {
@@ -65,6 +77,23 @@ export function InvoiceTable({ assessments }: { assessments: readonly Assessment
       sortKey: key,
       sortDir: query.sortKey === key && query.sortDir === "desc" ? "asc" : "desc",
     });
+
+  const markPaid = ({ invoice }: Assessment) => {
+    const paid = { ...invoice, paidAmount: invoice.amount, paidDate: data.settings.asOf };
+    dispatch({ type: "upsertInvoice", invoice: paid });
+    setUndo({ invoice, message: `${invoice.invoiceNo} marked as paid.` });
+  };
+
+  const remove = ({ invoice }: Assessment) => {
+    dispatch({ type: "deleteInvoice", id: invoice.id });
+    setUndo({ invoice, message: `${invoice.invoiceNo} deleted.` });
+  };
+
+  const restore = () => {
+    if (!undo) return;
+    dispatch({ type: "upsertInvoice", invoice: undo.invoice });
+    setUndo(null);
+  };
 
   return (
     <section aria-labelledby="invoices-heading" className="flex flex-col gap-4">
@@ -106,13 +135,42 @@ export function InvoiceTable({ assessments }: { assessments: readonly Assessment
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <p role="status" aria-live="polite" className="text-sm font-medium">
+            {undo?.message}
+          </p>
+          {undo && (
+            <button type="button" className={SECONDARY_BUTTON} onClick={restore}>
+              <Undo2 aria-hidden="true" className="h-4 w-4" />
+              Undo
+            </button>
+          )}
+        </div>
+        <button
+          type="button"
+          className={SECONDARY_BUTTON}
+          disabled={upcomingDeadlines(assessments).length === 0}
+          onClick={() =>
+            downloadText(
+              "msme-deadlines.ics",
+              deadlinesToIcs(assessments, data.settings.asOf),
+              "text/calendar",
+            )
+          }
+        >
+          <CalendarDays aria-hidden="true" className="h-4 w-4" />
+          Export deadlines for Google Calendar
+        </button>
+      </div>
+
       <p role="status" aria-live="polite" className="text-sm text-zinc-700 dark:text-zinc-300">
         Showing {rows.length} of {filtered.length} invoice{filtered.length === 1 ? "" : "s"}
         {pageCount > 1 ? ` — page ${current} of ${pageCount}` : ""}.
       </p>
 
-      <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
-        <table className="w-full min-w-[960px] text-left text-sm">
+      <TableScroll label="Invoice table">
+        <table className="w-full min-w-[1080px] text-left text-sm">
           <caption className="sr-only">
             Invoices with their Section 43B(h) status. Column headers are buttons that sort the
             table.
@@ -148,12 +206,15 @@ export function InvoiceTable({ assessments }: { assessments: readonly Assessment
               <th scope="col" className="px-3 py-2">
                 Status
               </th>
+              <th scope="col" className="px-3 py-2">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && (
               <tr>
-                <td colSpan={COLUMNS.length + 1} className="px-3 py-8 text-center">
+                <td colSpan={COLUMNS.length + 2} className="px-3 py-8 text-center">
                   No invoices match these filters.
                 </td>
               </tr>
@@ -202,11 +263,14 @@ export function InvoiceTable({ assessments }: { assessments: readonly Assessment
                     )}
                   </details>
                 </td>
+                <td className="px-3 py-2">
+                  <InvoiceActions assessment={a} onMarkPaid={markPaid} onDelete={remove} />
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
 
       {pageCount > 1 && (
         <nav aria-label="Invoice table pages" className="flex items-center gap-3">

@@ -3,10 +3,12 @@
 import { Download, Printer } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { useStore } from "@/components/store-provider";
+import { TableScroll } from "@/components/ui/table-scroll";
 import { EmptyState, LoadingState } from "@/components/ui/page-states";
 import { INPUT_CLASS, SECONDARY_BUTTON } from "@/components/ui/styles";
 import { formatDate, fyLabel } from "@/lib/domain/dates";
 import { formatInr } from "@/lib/domain/money";
+import { provisionFor } from "@/lib/domain/provision";
 import { buildFyReport, reportYears } from "@/lib/domain/report";
 import { downloadText } from "@/lib/services/download";
 import { reportToCsv } from "@/lib/services/exports";
@@ -16,7 +18,7 @@ const COLUMNS = [
   "Invoice value",
   "Paid on time",
   "Outstanding",
-  "Disallowed u/s 43B(h)",
+  "Disallowed",
   "At risk (recoverable)",
   "Sec 16 interest",
 ] as const;
@@ -36,7 +38,10 @@ export function ReportView() {
   if (data.invoices.length === 0 || !report) {
     return (
       <EmptyState title="Nothing to report yet">
-        <p>The report lists invoices from micro and small suppliers covered by Section 43B(h).</p>
+        <p>
+          The report lists invoices from micro and small suppliers covered by Section 43B(h) /
+          37(2)(g).
+        </p>
       </EmptyState>
     );
   }
@@ -106,10 +111,10 @@ export function ReportView() {
         </div>
       </dl>
 
-      <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+      <TableScroll label="Disallowance statement table">
         <table className="w-full min-w-[960px] text-left text-sm">
           <caption className="px-3 py-2 text-left font-semibold">
-            Section 43B(h) statement — {report.label} (expense year), as of{" "}
+            {provisionFor(report.fyEnd).section} statement — {report.label} (expense year), as of{" "}
             {formatDate(data.settings.asOf)}
           </caption>
           <thead className="bg-zinc-50 dark:bg-zinc-900">
@@ -160,13 +165,14 @@ export function ReportView() {
             </tr>
           </tfoot>
         </table>
-      </div>
+      </TableScroll>
 
       <p className="text-xs text-zinc-600 dark:text-zinc-400">
         “Disallowed” = sums payable to micro/small enterprises not paid within the Section 15 MSMED
         time limit and still unpaid (or paid late) after the financial year closed; deductible in
-        the year of actual payment. Use with Form 3CD clause 22. Interest under Section 16 is not
-        deductible (Section 23). Decision support only — verify with your tax auditor.
+        the year of actual payment. Use for the MSE-dues disclosure in your tax audit report.
+        Interest under Section 16 is not deductible (Section 23). Decision support only — verify
+        with your tax auditor.
       </p>
     </div>
   );

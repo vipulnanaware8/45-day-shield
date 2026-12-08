@@ -1,5 +1,6 @@
 import { INTEREST_RATE_MULTIPLIER, LAW } from "./constants";
 import { formatInr, formatPercent, roundMoney } from "./money";
+import { provisionFor } from "./provision";
 import type { Assessment, IsoDate } from "./types";
 
 export type LetterTone = "POLITE" | "FIRM" | "LEGAL";
@@ -61,7 +62,7 @@ function invoiceLine(a: Assessment): string {
 
 /**
  * Builds a payment reminder that an MSE supplier can send to a buyer, citing the
- * MSMED Act and the buyer's own incentive under Section 43B(h).
+ * MSMED Act and the buyer's own incentive under income-tax law.
  * Returns null when no invoice qualifies.
  */
 export function buildReminderLetter(input: LetterInput): Letter | null {
@@ -78,6 +79,10 @@ export function buildReminderLetter(input: LetterInput): Letter | null {
     openFyEnds.length > 0
       ? `Paying before ${openFyEnds.join(", ")} helps protect your deduction for the current financial year.`
       : "Prompt payment lets you claim the deduction in the current year.";
+
+  const provisions = [
+    ...new Set(items.map((a) => provisionFor(a.invoice.invoiceDate).citation)),
+  ].join(" and ");
 
   const body = [
     `Date: ${input.date}`,
@@ -97,7 +102,7 @@ export function buildReminderLetter(input: LetterInput): Letter | null {
     "",
     `Under ${LAW.sec16}, delayed payments attract compound interest with monthly rests at three times the bank rate notified by the Reserve Bank of India (currently ${interestRate} a year). Under ${LAW.sec23}, this interest is not deductible for income tax.`,
     "",
-    `Please also note that under ${LAW.sec43Bh}, payments to Micro and Small enterprises made after this time limit are deductible only in the year they are actually paid. ${deductionNote}`,
+    `Please also note that under ${provisions}, payments to Micro and Small enterprises made after this time limit are deductible only in the year they are actually paid. ${deductionNote}`,
     "",
     closing(input.tone),
     "",

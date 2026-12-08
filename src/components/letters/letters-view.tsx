@@ -8,8 +8,12 @@ import { INPUT_CLASS, SECONDARY_BUTTON } from "@/components/ui/styles";
 import { MAX_TEXT_LENGTH } from "@/lib/domain/constants";
 import { type LetterTone, buildReminderLetter } from "@/lib/domain/letters";
 import { formatInr } from "@/lib/domain/money";
+import { readAiConfig } from "@/lib/services/ai/config";
+import { createGeminiGenerator } from "@/lib/services/ai/gemini";
+import type { TextGenerator } from "@/lib/services/ai/translate";
 import { downloadText } from "@/lib/services/download";
 import { sanitizeText } from "@/lib/services/sanitize";
+import { LetterTranslator } from "./letter-translator";
 
 const TONES: ReadonlyArray<[LetterTone, string, string]> = [
   ["POLITE", "Polite reminder", "First follow-up, relationship-friendly"],
@@ -17,7 +21,11 @@ const TONES: ReadonlyArray<[LetterTone, string, string]> = [
   ["LEGAL", "Legal notice", "Warns of a reference to the MSE Facilitation Council"],
 ];
 
-export function LettersView() {
+const aiConfig = readAiConfig();
+const defaultGenerator = aiConfig ? createGeminiGenerator(aiConfig) : null;
+
+/** `generate` is null when Gemini is not configured, which hides translation. */
+export function LettersView({ generate = defaultGenerator }: { generate?: TextGenerator | null }) {
   const { data, ready, assessments } = useStore();
   const fromId = useId();
   const partyId = useId();
@@ -212,6 +220,10 @@ export function LettersView() {
           </p>
         )}
       </section>
+
+      {letter && generate && (
+        <LetterTranslator key={letter.body} letter={letter.body} generate={generate} />
+      )}
     </div>
   );
 }

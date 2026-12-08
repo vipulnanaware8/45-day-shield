@@ -22,7 +22,7 @@ function tiles(k: Kpis): Tile[] {
       label: "Deduction already lost (tax)",
       value: formatInrCompact(k.taxLost),
       full: formatInr(k.taxLost),
-      note: "Deferred to the year of payment under 43B(h)",
+      note: "Deductible only in the year you actually pay",
       emphasis: k.taxLost > 0 ? "warning" : undefined,
     },
     {

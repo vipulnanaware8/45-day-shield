@@ -28,8 +28,14 @@ export const FY_END_DAY = 31;
 /** Default effective tax rate: domestic company under Sec 115BAA (22% + 10% surcharge + 4% cess). */
 export const DEFAULT_TAX_RATE = 0.25168;
 
-/** Default RBI bank rate (configurable — verify the current rate before production use). */
-export const DEFAULT_BANK_RATE = 0.055;
+/**
+ * Default RBI bank rate: 6.25% since the monetary policy of 4 December 2026 (rbi.org.in).
+ * Configurable in Settings, because the RBI revises it.
+ */
+export const DEFAULT_BANK_RATE = 0.0625;
+
+/** The Income-tax Act 2025 replaces the 1961 Act for expenses incurred from this date. */
+export const NEW_TAX_ACT_START = "2026-04-01";
 
 /** An open invoice is "due soon" when its deadline is this many days away or fewer. */
 export const DEFAULT_DUE_SOON_DAYS = 7;
@@ -48,7 +54,6 @@ export const MAX_TEXT_LENGTH = 200;
 
 /** Statutory references shown to users in explanations and letters. */
 export const LAW = {
-  sec43Bh: "Section 43B(h), Income-tax Act 1961",
   sec15: "Section 15, MSMED Act 2006",
   sec16: "Section 16, MSMED Act 2006",
   sec18: "Section 18, MSMED Act 2006",

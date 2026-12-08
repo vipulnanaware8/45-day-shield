@@ -49,7 +49,7 @@ export function DashboardView() {
     <div className="flex flex-col gap-8">
       <p className="text-sm text-zinc-700 dark:text-zinc-300">
         As of <strong>{formatDate(asOf)}</strong> · {fyLabel(asOf)} · {data.invoices.length}{" "}
-        invoices, {kpis.coveredCount} covered by Section 43B(h).{" "}
+        invoices, {kpis.coveredCount} covered by the 45-day rule.{" "}
         <Link
           href="/settings"
           className="font-medium text-emerald-800 underline dark:text-emerald-400"

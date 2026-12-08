@@ -1,6 +1,6 @@
 // Minimal static server for the exported site (used by Playwright e2e tests).
 // Mirrors Firebase Hosting's `cleanUrls`: /dashboard serves out/dashboard.html.
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve } from "node:path";
 
@@ -21,6 +21,12 @@ const TYPES = {
   ".woff2": "font/woff2",
 };
 
+// Send the same site-wide security headers as production, so e2e tests exercise the real CSP.
+const { hosting } = JSON.parse(readFileSync(new URL("../firebase.json", import.meta.url), "utf8"));
+const SECURITY_HEADERS = Object.fromEntries(
+  hosting.headers.find((rule) => rule.source === "**").headers.map((h) => [h.key, h.value]),
+);
+
 function resolveFile(urlPath) {
   const safe = normalize(decodeURIComponent(urlPath)).replace(/^([/\\])+/, "");
   const base = join(root, safe);
@@ -36,7 +42,10 @@ createServer((req, res) => {
   const file = resolveFile(path);
   const status = file ? 200 : 404;
   const target = file ?? join(root, "404.html");
-  res.writeHead(status, { "Content-Type": TYPES[extname(target)] ?? "application/octet-stream" });
+  res.writeHead(status, {
+    ...SECURITY_HEADERS,
+    "Content-Type": TYPES[extname(target)] ?? "application/octet-stream",
+  });
   createReadStream(target).pipe(res);
 }).listen(port, () => {
   console.warn(`Serving ${root} on http://localhost:${port}`);

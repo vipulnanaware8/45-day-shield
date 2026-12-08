@@ -3,6 +3,7 @@ import { diffDays, fyEndFor } from "./dates";
 import { acceptanceDateFor, creditDaysFor, deadlineFor } from "./deadline";
 import { section16Interest } from "./interest";
 import { roundMoney } from "./money";
+import { provisionFor } from "./provision";
 import type { Assessment, Invoice, Settings, Status } from "./types";
 
 /**
@@ -109,7 +110,7 @@ export function assessAll(invoices: readonly Invoice[], settings: Settings): Ass
 export function explainStatus(a: Assessment): string {
   switch (a.status) {
     case "NOT_APPLICABLE":
-      return "Section 43B(h) does not apply to this supplier.";
+      return `${provisionFor(a.invoice.invoiceDate).section} does not apply to this supplier.`;
     case "PAID_ON_TIME":
       return `Paid within the ${a.creditDays}-day limit (MSMED Sec 15). Fully deductible.`;
     case "PAID_LATE":
@@ -119,7 +120,7 @@ export function explainStatus(a: Assessment): string {
     case "OVERDUE":
       return a.recoverableAmount > 0
         ? `Overdue by ${-a.daysRemaining} days. Pay before ${a.expenseFyEnd} to keep the deduction in this financial year.`
-        : `Overdue by ${-a.daysRemaining} days and the financial year has closed. The deduction is lost for that year under Sec 43B(h).`;
+        : `Overdue by ${-a.daysRemaining} days and the financial year has closed. The deduction is lost for that year under ${provisionFor(a.invoice.invoiceDate).section}.`;
     case "DUE_SOON":
       return `Deadline in ${a.daysRemaining} day(s). Pay by ${a.deadline} to stay compliant.`;
     case "OPEN":

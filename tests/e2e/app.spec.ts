@@ -134,7 +134,7 @@ test("letters cite the law and change with tone", async ({ page }) => {
 test("43B(h) report shows a totals row", async ({ page }) => {
   await loadSample(page);
   await page.goto("/report");
-  const table = page.getByRole("table", { name: /Section 43B\(h\) statement/ });
+  const table = page.getByRole("table", { name: /statement — FY/ });
   await expect(table.getByRole("rowheader", { name: "Total" })).toBeVisible();
 });
 
@@ -188,4 +188,60 @@ test("pages carry social-sharing metadata", async ({ page }) => {
     /opengraph-image/,
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /web\.app/);
+});
+
+test("no Content Security Policy violations while using the app", async ({ page }) => {
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    if (/Content Security Policy/i.test(message.text())) violations.push(message.text());
+  });
+  await loadSample(page);
+  for (const path of ["/plan", "/forecast", "/letters", "/report", "/settings", "/import"]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+  }
+  expect(violations).toEqual([]);
+});
+
+test("an injected inline script is blocked", async ({ page }) => {
+  await page.goto("/");
+  const ran = await page.evaluate(() => {
+    const script = document.createElement("script");
+    script.textContent = "window.__injected = true";
+    document.body.append(script);
+    return "__injected" in window;
+  });
+  expect(ran).toBe(false);
+});
+
+test("deadlines can be exported to a calendar and invoices marked paid", async ({ page }) => {
+  await loadSample(page);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export deadlines for Google Calendar" }).click();
+  expect((await download).suggestedFilename()).toBe("msme-deadlines.ics");
+  await page
+    .getByRole("button", { name: /as paid$/ })
+    .first()
+    .click();
+  await expect(page.getByText(/marked as paid\./)).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByText(/marked as paid\./)).toBeHidden();
+});
+
+test.describe("reflow and dark mode", () => {
+  test.use({ viewport: { width: 360, height: 740 }, colorScheme: "dark" });
+
+  for (const path of ["/", "/dashboard", "/plan", "/forecast", "/letters", "/report"]) {
+    test(`${path} fits a 360px screen with no violations`, async ({ page }) => {
+      await loadSample(page);
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+      await expectNoA11yViolations(page);
+    });
+  }
 });
