@@ -162,7 +162,7 @@ The tests cover statutory edge cases (day 45 vs day 46, FY-end crossover, partia
 - Static HTML on a CDN; hashed JS/CSS cached as `immutable` for a year; HTML served `no-cache` so new deploys appear at once.
 - Fonts are self-hosted at build time. Charts and the Firebase SDK load only when needed.
 - Memoised date parsing; assessing 10,000 invoices takes under 200 ms.
-- Lighthouse (mobile, live site): Performance **96–99**, Accessibility **100**, SEO **100** on the home page, LCP 1.4–2.2 s, CLS under 0.1.
+- Lighthouse (mobile, live site, several runs): Performance **90–99**, Accessibility **100**, Best Practices **96**, SEO **100**, LCP 1.4–2.2 s, CLS under 0.1.
 
 ## Run locally
 
