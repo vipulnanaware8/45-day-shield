@@ -1,5 +1,6 @@
 "use client";
 
+import { formatInr, formatInrCompact } from "@/lib/domain/money";
 import {
   Bar,
   BarChart,
@@ -12,37 +13,17 @@ import {
 } from "recharts";
 import { formatDate } from "@/lib/domain/dates";
 import type { SupplierExposure, WeekBucket } from "@/lib/domain/kpis";
-import { formatInr, formatInrCompact } from "@/lib/domain/money";
+import {
+  LABEL_WIDTH,
+  MAX_SUPPLIERS,
+  TOOLTIP_STYLE,
+  compactLabel,
+  moneyTooltip,
+  shorten,
+  weekRangeLabel,
+} from "./chart-format";
 
-const TOOLTIP_STYLE = {
-  background: "var(--surface-1)",
-  border: "1px solid var(--grid)",
-  borderRadius: 8,
-  color: "var(--text-primary)",
-  fontSize: 13,
-};
-
-const MAX_SUPPLIERS = 8;
-const LABEL_WIDTH = 170;
-
-/** Truncates long supplier names for axis labels. */
-export function shorten(name: string, max = 24): string {
-  return name.length > max ? `${name.slice(0, max - 1)}…` : name;
-}
-
-/** Tooltip/table label for a deadline bucket: a date range, or "Already overdue". */
-export function weekRangeLabel(b: WeekBucket | undefined): string {
-  if (!b) return "";
-  return b.start ? `${formatDate(b.start)} – ${formatDate(b.end)}` : "Already overdue";
-}
-
-/** Formats a chart value as rupees with the series name, for tooltips. */
-export const moneyTooltip =
-  (series: string) =>
-  (v: unknown): [string, string] => [formatInr(Number(v)), series];
-
-/** Compact rupee label for bar ends and axes. */
-export const compactLabel = (v: unknown): string => formatInrCompact(Number(v));
+export { compactLabel, moneyTooltip, shorten, weekRangeLabel } from "./chart-format";
 
 /** Horizontal bars: tax at stake per supplier (single series — the title names it). */
 export function TaxBySupplierChart({ rows }: { rows: readonly SupplierExposure[] }) {
