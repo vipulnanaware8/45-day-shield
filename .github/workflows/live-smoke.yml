@@ -30,4 +30,4 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Smoke-test the deployed site
-        run: npx playwright test --grep "@smoke|sample data journey|accessibility.*/ has no"
+        run: npx playwright test --project=chromium --project=mobile --grep "@smoke|sample data journey|accessibility.*/ has no"
