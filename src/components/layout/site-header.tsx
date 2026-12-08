@@ -9,6 +9,7 @@ export const NAV_ITEMS = [
   { href: "/plan", label: "Pay-First Plan" },
   { href: "/forecast", label: "Cash Forecast" },
   { href: "/letters", label: "Letters" },
+  { href: "/report", label: "43B(h) Report" },
   { href: "/import", label: "Import" },
   { href: "/settings", label: "Settings" },
 ] as const;

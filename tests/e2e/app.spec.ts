@@ -83,8 +83,68 @@ test("skip link moves focus to main content", async ({ page }) => {
   await expect(page).toHaveURL(/#main$/);
 });
 
+test("Pay-First Plan beats oldest-first and exports", async ({ page }) => {
+  await loadSample(page);
+  await page.getByRole("link", { name: "Pay-First Plan", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Pay-First Plan", level: 1 })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "more" })).toContainText(
+    "the Pay-First Plan protects",
+  );
+  const plan = page.getByRole("table", { name: /Pay-First Plan/ });
+  await expect(plan.getByRole("row").nth(1)).toBeVisible();
+
+  const budget = page.getByLabel("Cash available to pay suppliers (₹)");
+  await budget.fill("abc");
+  await expect(budget).toHaveAttribute("aria-invalid", "true");
+  await budget.fill("10,00,000");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export CSV" }).click();
+  expect((await download).suggestedFilename()).toBe("pay-first-plan.csv");
+});
+
+test("cash forecast flags a shortfall and accepts new receipts", async ({ page }) => {
+  await loadSample(page);
+  await page.goto("/forecast");
+  await expect(page.getByRole("alert").filter({ hasText: "Cash runs short" })).toBeVisible();
+  await page.getByLabel("Amount (₹)").fill("1,00,00,000");
+  await page.getByLabel("From / description").fill("Big customer receipt");
+  await page.getByRole("button", { name: "Add receipt" }).click();
+  await expect(page.getByRole("table", { name: "Expected receipts" })).toContainText(
+    "Big customer receipt",
+  );
+  await page.getByLabel("90 days").check({ force: true });
+  await expect(page.getByText("Balance on day 90")).toBeVisible();
+});
+
+test("letters cite the law and change with tone", async ({ page }) => {
+  await loadSample(page);
+  await page.goto("/letters");
+  await page.getByLabel("Your business name").fill("Deccan Auto Components");
+  const letter = page.getByLabel("Letter text");
+  await expect(letter).toContainText("Section 15, MSMED Act 2006");
+  await expect(letter).toContainText("From: Deccan Auto Components");
+  await page.getByLabel(/Legal notice/).check();
+  await expect(letter).toContainText("Facilitation Council");
+});
+
+test("43B(h) report shows a totals row", async ({ page }) => {
+  await loadSample(page);
+  await page.goto("/report");
+  const table = page.getByRole("table", { name: /Section 43B\(h\) statement/ });
+  await expect(table.getByRole("rowheader", { name: "Total" })).toBeVisible();
+});
+
 test.describe("accessibility (axe, WCAG 2.2 AA)", () => {
-  for (const path of ["/", "/import", "/settings", "/dashboard"]) {
+  for (const path of [
+    "/",
+    "/import",
+    "/settings",
+    "/dashboard",
+    "/plan",
+    "/forecast",
+    "/letters",
+    "/report",
+  ]) {
     test(`${path} has no violations (empty state)`, async ({ page }) => {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
@@ -98,4 +158,14 @@ test.describe("accessibility (axe, WCAG 2.2 AA)", () => {
     await page.waitForLoadState("networkidle");
     await expectNoA11yViolations(page);
   });
+
+  for (const path of ["/plan", "/forecast", "/letters", "/report"]) {
+    test(`${path} with data has no violations`, async ({ page }) => {
+      await loadSample(page);
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      await expectNoA11yViolations(page);
+    });
+  }
 });

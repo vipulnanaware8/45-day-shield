@@ -3,6 +3,17 @@ export function roundMoney(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
+/**
+ * Parses a rupee amount typed by a user ("₹5,00,000", "500000", "5 00 000.50").
+ * Returns null for empty, non-numeric or negative input.
+ */
+export function parseRupees(input: string): number | null {
+  const cleaned = input.replace(/[₹,\s]|INR|Rs\.?/gi, "");
+  if (cleaned === "" || !/^\d+(\.\d+)?$/.test(cleaned)) return null;
+  const value = Number(cleaned);
+  return Number.isFinite(value) ? value : null;
+}
+
 const inrFormatter = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",

@@ -38,9 +38,16 @@ export function parseIsoDate(iso: IsoDate): number {
   return ms;
 }
 
-/** Formats UTC epoch milliseconds as an ISO date. */
+const formatCache = new Map<number, IsoDate>();
+
+/** Formats UTC epoch milliseconds as an ISO date (memoised; date strings repeat heavily). */
 export function toIsoDate(ms: number): IsoDate {
-  return new Date(ms).toISOString().slice(0, 10);
+  const cached = formatCache.get(ms);
+  if (cached !== undefined) return cached;
+  const iso = new Date(ms).toISOString().slice(0, 10);
+  if (formatCache.size >= PARSE_CACHE_LIMIT) formatCache.clear();
+  formatCache.set(ms, iso);
+  return iso;
 }
 
 /**
@@ -67,10 +74,9 @@ export function diffDays(from: IsoDate, to: IsoDate): number {
 
 /** 31 March that closes the Indian financial year containing `iso`. */
 export function fyEndFor(iso: IsoDate): IsoDate {
-  const ms = parseIsoDate(iso);
-  const d = new Date(ms);
-  const year = d.getUTCFullYear();
-  const month = d.getUTCMonth() + 1;
+  parseIsoDate(iso); // validates (cached)
+  const year = Number(iso.slice(0, 4));
+  const month = Number(iso.slice(5, 7));
   const endYear = month > FY_END_MONTH ? year + 1 : year;
   return `${endYear}-${pad(FY_END_MONTH)}-${pad(FY_END_DAY)}`;
 }
